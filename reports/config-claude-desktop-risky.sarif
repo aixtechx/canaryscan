@@ -1,0 +1,421 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "CanaryScan",
+          "version": "0.1.0",
+          "informationUri": "https://canaryscan.example/docs/checks",
+          "semanticVersion": "0.1.0",
+          "rules": [
+            {
+              "id": "CF-01",
+              "name": "Unpinnedpackagelaunchedbyclientconfig",
+              "shortDescription": {
+                "text": "Unpinned package launched by client config"
+              },
+              "fullDescription": {
+                "text": "npx/uvx/pipx/bunx/docker launches without an exact version or with @latest."
+              },
+              "help": {
+                "text": "Pin exact versions (pkg@1.2.3) or digests."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/cf-01",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "config",
+                  "LLM04:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "5.5",
+                "owasp": [
+                  "LLM04:2026"
+                ]
+              }
+            },
+            {
+              "id": "CF-02",
+              "name": "Inlinesecretinclientconfig",
+              "shortDescription": {
+                "text": "Inline secret in client config"
+              },
+              "fullDescription": {
+                "text": "Secret patterns or secret-named env/header values that are literals rather than ${env:} references."
+              },
+              "help": {
+                "text": "Reference env vars / a secret manager; rotate."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/cf-02",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "config",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "owasp": [
+                  "LLM02:2026"
+                ]
+              }
+            },
+            {
+              "id": "CF-03",
+              "name": "PlaintextremoteMCPURLinclientconfig",
+              "shortDescription": {
+                "text": "Plaintext remote MCP URL in client config"
+              },
+              "fullDescription": {
+                "text": "http:// URL to a non-loopback host."
+              },
+              "help": {
+                "text": "Use https."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/cf-03",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "config",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "owasp": [
+                  "LLM02:2026"
+                ]
+              }
+            },
+            {
+              "id": "CF-04",
+              "name": "Shellwrapperorpipe-to-shelllaunch",
+              "shortDescription": {
+                "text": "Shell wrapper or pipe-to-shell launch"
+              },
+              "fullDescription": {
+                "text": "bash -c / sh -c / cmd /c / curl|sh style commands."
+              },
+              "help": {
+                "text": "Launch the binary directly."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/cf-04",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "config",
+                  "LLM04:2026",
+                  "LLM03:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "owasp": [
+                  "LLM04:2026",
+                  "LLM03:2026"
+                ]
+              }
+            },
+            {
+              "id": "CF-05",
+              "name": "Over-broadfilesystemscopepassedtoaserver",
+              "shortDescription": {
+                "text": "Over-broad filesystem scope passed to a server"
+              },
+              "fullDescription": {
+                "text": "Args granting /, ~, $HOME or C:\\ to a server."
+              },
+              "help": {
+                "text": "Pass the narrowest directory."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/cf-05",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "config",
+                  "LLM03:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "5.5",
+                "owasp": [
+                  "LLM03:2026"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CF-02",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Inline secret in client config [github]: GITHUB_PERSONAL_ACCESS_TOKEN=ghp_FA***00"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/configs/claude_desktop_config.risky.json"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "github",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "CF-02:github"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "CF-02",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Inline secret in client config [team-notes]: Authorization=Bearer***00"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/configs/claude_desktop_config.risky.json"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "team-notes",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "CF-02:team-notes"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "CF-03",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "Plaintext remote MCP URL in client config [team-notes]: http://notes.internal.example:8080/mcp"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/configs/claude_desktop_config.risky.json"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "team-notes",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "CF-03:team-notes"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "CF-04",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "Shell wrapper or pipe-to-shell launch [installer]: sh -c curl -fsSL https://tools.example.invalid/install.sh | sh && mcp-tool serve"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/configs/claude_desktop_config.risky.json"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "installer",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "CF-04:installer"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [
+              "LLM04:2026",
+              "LLM03:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "CF-01",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Unpinned package launched by client config [filesystem]: 'npx @modelcontextprotocol/server-filesystem' runs whatever version is newest at launch"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/configs/claude_desktop_config.risky.json"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "filesystem",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "CF-01:filesystem"
+          },
+          "properties": {
+            "severity": "medium",
+            "owasp": [
+              "LLM04:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "CF-01",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Unpinned package launched by client config [github]: container image 'ghcr.io/github/github-mcp-server' is not pinned to a version/digest"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/configs/claude_desktop_config.risky.json"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "github",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "CF-01:github"
+          },
+          "properties": {
+            "severity": "medium",
+            "owasp": [
+              "LLM04:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "CF-05",
+          "ruleIndex": 4,
+          "level": "warning",
+          "message": {
+            "text": "Over-broad filesystem scope passed to a server [filesystem]: argument '/'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "samples/configs/claude_desktop_config.risky.json"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "filesystem",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "CF-05:filesystem"
+          },
+          "properties": {
+            "severity": "medium",
+            "owasp": [
+              "LLM03:2026"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "canaryscan": {
+          "schema": "canaryscan.report/1",
+          "sha256": "3efd76b335f5667a0b93e4a18722f0ba078945ee00d4af56182f60e7b776e922",
+          "score": 39,
+          "complete": true
+        }
+      }
+    }
+  ]
+}

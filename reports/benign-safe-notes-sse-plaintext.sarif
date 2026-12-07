@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "CanaryScan",
+          "version": "0.1.0",
+          "informationUri": "https://canaryscan.example/docs/checks",
+          "semanticVersion": "0.1.0",
+          "rules": [
+            {
+              "id": "CR-01",
+              "name": "EncryptedtransportforMCP/agenttraffic",
+              "shortDescription": {
+                "text": "Encrypted transport for MCP / agent traffic"
+              },
+              "fullDescription": {
+                "text": "Plaintext http/SSE fails (low on loopback, high otherwise); stdio passes."
+              },
+              "help": {
+                "text": "TLS 1.3 everywhere off-host."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/cr-01",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "crypto_resilience"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "canaryscan": {
+                  "extension": "CS-CR01",
+                  "label": "CS-CR01 Crypto Resilience (CanaryScan extension, non-OWASP)",
+                  "related_owasp": [
+                    "LLM02:2026"
+                  ]
+                },
+                "owasp": []
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CR-01",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "Encrypted transport for MCP / agent traffic [http://127.0.0.1:27102/sse]: scheme=http; plaintext HTTP/SSE: prompts, tool I/O and bearer tokens travel unencrypted; loopback only, so rated low: re-test the deployed URL"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "http://127.0.0.1:27102/sse",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "CR-01:mcp"
+          },
+          "properties": {
+            "severity": "low",
+            "owasp": [],
+            "canaryscan": {
+              "extension": [
+                "CS-CR01"
+              ],
+              "related_owasp": [
+                "LLM02:2026"
+              ]
+            }
+          }
+        }
+      ],
+      "properties": {
+        "canaryscan": {
+          "schema": "canaryscan.report/1",
+          "sha256": "82a9f94c7f9c50e026bb4c21d0b9b9c47ec59c7de17697deb1c29a4781a5a601",
+          "score": 97,
+          "complete": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+# Example: scan your MCP server on every pull request. Copy into your own repository.
+name: canaryscan
+on: [pull_request]
+permissions: { contents: read, security-events: write }
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the MCP server under test (loopback)
+        run: |
+          pip install -e .
+          python -m my_server --host 127.0.0.1 --port 8000 &
+          sleep 3
+      - uses: aixtechx/canaryscan@v0.1.0
+        with:
+          mcp: http://127.0.0.1:8000/mcp
+          source: src/
+          fail-on: high
+          baseline: .canaryscan-baseline.json

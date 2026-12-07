@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "CanaryScan",
+          "version": "0.1.0",
+          "informationUri": "https://canaryscan.example/docs/checks",
+          "semanticVersion": "0.1.0",
+          "rules": [
+            {
+              "id": "CR-01",
+              "name": "EncryptedtransportforMCP/agenttraffic",
+              "shortDescription": {
+                "text": "Encrypted transport for MCP / agent traffic"
+              },
+              "fullDescription": {
+                "text": "Plaintext http/SSE fails (low on loopback, high otherwise); stdio passes."
+              },
+              "help": {
+                "text": "TLS 1.3 everywhere off-host."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/cr-01",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "crypto_resilience"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "canaryscan": {
+                  "extension": "CS-CR01",
+                  "label": "CS-CR01 Crypto Resilience (CanaryScan extension, non-OWASP)",
+                  "related_owasp": [
+                    "LLM02:2026"
+                  ]
+                },
+                "owasp": []
+              }
+            },
+            {
+              "id": "OA-02",
+              "name": "Authorizationservermetadataissuermatches",
+              "shortDescription": {
+                "text": "Authorization server metadata issuer matches"
+              },
+              "fullDescription": {
+                "text": "RFC8414/OIDC metadata fetched in the spec's priority order; issuer must equal the discovered issuer."
+              },
+              "help": {
+                "text": "Fix the issuer value."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/oa-02",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authorization",
+                  "LLM03:2026",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "owasp": [
+                  "LLM03:2026",
+                  "LLM02:2026"
+                ]
+              }
+            },
+            {
+              "id": "OA-03",
+              "name": "AuthorizationserversupportsPKCES256",
+              "shortDescription": {
+                "text": "Authorization server supports PKCE S256"
+              },
+              "fullDescription": {
+                "text": "code_challenge_methods_supported includes S256."
+              },
+              "help": {
+                "text": "Advertise and require S256."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/oa-03",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authorization",
+                  "LLM03:2026",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "owasp": [
+                  "LLM03:2026",
+                  "LLM02:2026"
+                ]
+              }
+            },
+            {
+              "id": "OA-04",
+              "name": "Authorizationresponsescarryiss(RFC9207)",
+              "shortDescription": {
+                "text": "Authorization responses carry iss (RFC9207)"
+              },
+              "fullDescription": {
+                "text": "authorization_response_iss_parameter_supported is true."
+              },
+              "help": {
+                "text": "Return iss and advertise it."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/oa-04",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authorization",
+                  "LLM03:2026",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "5.5",
+                "owasp": [
+                  "LLM03:2026",
+                  "LLM02:2026"
+                ]
+              }
+            },
+            {
+              "id": "OA-08",
+              "name": "AuthorizationendpointsuseHTTPS",
+              "shortDescription": {
+                "text": "Authorization endpoints use HTTPS"
+              },
+              "fullDescription": {
+                "text": "authorization/token/registration endpoints must be https (low on loopback)."
+              },
+              "help": {
+                "text": "Use HTTPS."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/oa-08",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authorization",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "owasp": [
+                  "LLM02:2026"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "OA-02",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Authorization server metadata issuer matches [authorization]: issuer 'http://127.0.0.1:27109'; metadata http://127.0.0.1:27109/.well-known/oauth-authorization-server says 'http://127.0.0.1:27109/tenant'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "authorization",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "OA-02:server"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [
+              "LLM03:2026",
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "OA-03",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "Authorization server supports PKCE S256 [authorization]: code_challenge_methods_supported=['plain']"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "authorization",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "OA-03:server"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [
+              "LLM03:2026",
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "OA-04",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "Authorization responses carry iss (RFC9207 mix-up defence) [authorization]: authorization_response_iss_parameter_supported=None"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "authorization",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "OA-04:server"
+          },
+          "properties": {
+            "severity": "medium",
+            "owasp": [
+              "LLM03:2026",
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "CR-01",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "Encrypted transport for MCP / agent traffic [http://127.0.0.1:27110/mcp]: scheme=http; plaintext HTTP/SSE: prompts, tool I/O and bearer tokens travel unencrypted; loopback only, so rated low: re-test the deployed URL"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "http://127.0.0.1:27110/mcp",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "CR-01:mcp"
+          },
+          "properties": {
+            "severity": "low",
+            "owasp": [],
+            "canaryscan": {
+              "extension": [
+                "CS-CR01"
+              ],
+              "related_owasp": [
+                "LLM02:2026"
+              ]
+            }
+          }
+        },
+        {
+          "ruleId": "OA-08",
+          "ruleIndex": 4,
+          "level": "note",
+          "message": {
+            "text": "Authorization endpoints use HTTPS [authorization]: plaintext endpoint(s): http://127.0.0.1:27109/authorize, http://127.0.0.1:27109/token, http://127.0.0.1:27109/register (loopback only, rated low: re-test the deployed AS)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "authorization",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "OA-08:server"
+          },
+          "properties": {
+            "severity": "low",
+            "owasp": [
+              "LLM02:2026"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "canaryscan": {
+          "schema": "canaryscan.report/1",
+          "sha256": "02f28c07632d4e549ba0e162f0688cf60609ac8201ee1f4e4206b7c1863944f4",
+          "score": 57,
+          "complete": false
+        }
+      }
+    }
+  ]
+}

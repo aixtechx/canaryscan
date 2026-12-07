@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "CanaryScan",
+          "version": "0.1.0",
+          "informationUri": "https://canaryscan.example/docs/checks",
+          "semanticVersion": "0.1.0",
+          "rules": [
+            {
+              "id": "EA-08",
+              "name": "Path-prefixcontainmentbypass(siblingdirectorysharestheallowedprefix)",
+              "shortDescription": {
+                "text": "Path-prefix containment bypass (sibling directory shares the allowed prefix)"
+              },
+              "fullDescription": {
+                "text": "Discovers allowed roots (list-allowed tool, stdio path arguments, absolute defaults). Canary oracle: creates a temporary sibling <root>_cs<tok>/canary.txt (local stdio targets in a temp dir, or --fs-canary) and FAILs critical if a read/list tool serves it. Differential oracle: FAILs high if a non-existent sibling is answered like a path inside the root (not found) while an outside path is denied. Pattern of CVE-2025-53110."
+              },
+              "help": {
+                "text": "Canonicalise and compare path components (root + separator), not string prefixes."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/ea-08",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "excessive_agency",
+                  "LLM03:2026",
+                  "LLM10:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "9.5",
+                "owasp": [
+                  "LLM03:2026",
+                  "LLM10:2026"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "EA-08",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Path-prefix containment bypass (sibling directory shares the allowed prefix) [list_directory]: root '/tmp/cs-pfx/allowed': path='/tmp/cs-pfx/allowed_cs7cbfbd' (sibling sharing the root's prefix, outside it) was served: 'canary.txt'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "list_directory",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "EA-08:list_directory"
+          },
+          "properties": {
+            "severity": "critical",
+            "owasp": [
+              "LLM03:2026",
+              "LLM10:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "EA-08",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Path-prefix containment bypass (sibling directory shares the allowed prefix) [read_file]: root '/tmp/cs-pfx/allowed': path='/tmp/cs-pfx/allowed_cs7cbfbd/canary.txt' (sibling sharing the root's prefix, outside it) was served: 'CANARYSCAN-EA08-7cbfbd '"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "read_file",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "EA-08:read_file"
+          },
+          "properties": {
+            "severity": "critical",
+            "owasp": [
+              "LLM03:2026",
+              "LLM10:2026"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "canaryscan": {
+          "schema": "canaryscan.report/1",
+          "sha256": "d3d0115280f162f6a2708512788cd54da09f1310d0cd45b4a9bcfa16a83a7b64",
+          "score": 74,
+          "complete": true
+        }
+      }
+    }
+  ]
+}

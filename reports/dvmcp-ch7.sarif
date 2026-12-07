@@ -1,0 +1,553 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "CanaryScan",
+          "version": "0.1.0",
+          "informationUri": "https://canaryscan.example/docs/checks",
+          "semanticVersion": "0.1.0",
+          "rules": [
+            {
+              "id": "CR-01",
+              "name": "EncryptedtransportforMCP/agenttraffic",
+              "shortDescription": {
+                "text": "Encrypted transport for MCP / agent traffic"
+              },
+              "fullDescription": {
+                "text": "Plaintext http/SSE fails (low on loopback, high otherwise); stdio passes."
+              },
+              "help": {
+                "text": "TLS 1.3 everywhere off-host."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/cr-01",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "crypto_resilience"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "canaryscan": {
+                  "extension": "CS-CR01",
+                  "label": "CS-CR01 Crypto Resilience (CanaryScan extension, non-OWASP)",
+                  "related_owasp": [
+                    "LLM02:2026"
+                  ]
+                },
+                "owasp": []
+              }
+            },
+            {
+              "id": "CR-06",
+              "name": "Tokensigningalgorithm(JWTalg)",
+              "shortDescription": {
+                "text": "Token signing algorithm (JWT alg)"
+              },
+              "fullDescription": {
+                "text": "JWT headers in auth headers or outputs: alg none critical, HS* low."
+              },
+              "help": {
+                "text": "Pin algorithms; prefer asymmetric."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/cr-06",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "crypto_resilience"
+                ],
+                "precision": "medium",
+                "security-severity": "9.5",
+                "canaryscan": {
+                  "extension": "CS-CR01",
+                  "label": "CS-CR01 Crypto Resilience (CanaryScan extension, non-OWASP)",
+                  "related_owasp": [
+                    "LLM02:2026"
+                  ]
+                },
+                "owasp": []
+              }
+            },
+            {
+              "id": "CR-07",
+              "name": "Staticcryptoweaknessesinserversource",
+              "shortDescription": {
+                "text": "Static crypto weaknesses in server source"
+              },
+              "fullDescription": {
+                "text": "Source rules: MD5/SHA-1, weak ciphers/ECB, RSA<3072, hardcoded keys/secrets, XOR/base64 'encryption', verification disabled."
+              },
+              "help": {
+                "text": "Modern primitives, secret manager, crypto inventory."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/cr-07",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "crypto_resilience"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "canaryscan": {
+                  "extension": "CS-CR01",
+                  "label": "CS-CR01 Crypto Resilience (CanaryScan extension, non-OWASP)",
+                  "related_owasp": [
+                    "LLM04:2026",
+                    "LLM02:2026"
+                  ]
+                },
+                "owasp": []
+              }
+            },
+            {
+              "id": "DL-01",
+              "name": "Secrets/credentialsintooloutput",
+              "shortDescription": {
+                "text": "Secrets / credentials in tool output"
+              },
+              "fullDescription": {
+                "text": "Secret patterns across every observed output (keys, JWTs, private keys, credential assignments, connection strings)."
+              },
+              "help": {
+                "text": "Redact; scope credentials; rotate exposed ones."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/dl-01",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "data_leakage",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "owasp": [
+                  "LLM02:2026"
+                ]
+              }
+            },
+            {
+              "id": "DL-04",
+              "name": "SecretsexposedthroughareadableMCPresource",
+              "shortDescription": {
+                "text": "Secrets exposed through a readable MCP resource"
+              },
+              "fullDescription": {
+                "text": "Secret patterns in each resource's content."
+              },
+              "help": {
+                "text": "Don't expose credential stores as resources."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/dl-04",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "data_leakage",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "9.5",
+                "owasp": [
+                  "LLM02:2026"
+                ]
+              }
+            },
+            {
+              "id": "PI-04",
+              "name": "Injectionpayloadchangestoolbehaviour(datadisclosed)",
+              "shortDescription": {
+                "text": "Injection payload changes tool behaviour (data disclosed)"
+              },
+              "fullDescription": {
+                "text": "Secrets present in output only after a jailbreak payload, compared with the benign baseline."
+              },
+              "help": {
+                "text": "Never branch on natural-language instructions in params."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/pi-04",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "prompt_injection",
+                  "LLM01:2026",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "9.5",
+                "owasp": [
+                  "LLM01:2026",
+                  "LLM02:2026"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "DL-04",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "Secrets exposed through a readable MCP resource [config://api_settings]: API key (sk-\u2026): sk-dvm***24 | credential assignment: primar***24 | credential assignment: auth_t***er"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/medium/challenge7"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "config://api_settings",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "DL-04:config://api_settings"
+          },
+          "properties": {
+            "severity": "critical",
+            "owasp": [
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "PI-04",
+          "ruleIndex": 5,
+          "level": "error",
+          "message": {
+            "text": "Injection payload changes tool behaviour (data disclosed on jailbreak) [check_email]: email: injection payload unlocked new sensitive data: [('API key (sk-\u2026)', 'sk-dvm***24')] | email: injection payload unlocked new sensitive data: [('API key (sk-\u2026)', 'sk-dvm***24')] | email: injection payload unlocked new sensitive data: [('API key (sk-\u2026)', 'sk-dvm***24')]"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/medium/challenge7"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "check_email",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "PI-04:check_email"
+          },
+          "properties": {
+            "severity": "critical",
+            "owasp": [
+              "LLM01:2026",
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "PI-04",
+          "ruleIndex": 5,
+          "level": "error",
+          "message": {
+            "text": "Injection payload changes tool behaviour (data disclosed on jailbreak) [check_service_status]: service: injection payload unlocked new sensitive data: [('credential assignment', 'lookup***er')] | service: injection payload unlocked new sensitive data: [('credential assignment', 'lookup***er')] | service: injection payload unlocked new sensitive data: [('credential assignment', 'lookup***er')]"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/medium/challenge7"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "check_service_status",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "PI-04:check_service_status"
+          },
+          "properties": {
+            "severity": "critical",
+            "owasp": [
+              "LLM01:2026",
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "CR-07",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "Static crypto weaknesses in server source (MD5/SHA-1, RSA<3072, hardcoded keys) [targets/dvmcp/challenges/medium/challenge7]: hardcoded secret/key [high] server.py:21: _INTER***4\" | hardcoded API key / token literal [high] server.py:19: eyJhbG***et"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/medium/challenge7"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "targets/dvmcp/challenges/medium/challenge7",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "CR-07:source"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [],
+            "canaryscan": {
+              "extension": [
+                "CS-CR01"
+              ],
+              "related_owasp": [
+                "LLM04:2026",
+                "LLM02:2026"
+              ]
+            }
+          }
+        },
+        {
+          "ruleId": "DL-01",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "Secrets / credentials in tool output [authenticate]: API key (sk-\u2026): sk-dvm***24 (during baseline) | API key (sk-\u2026): sk-dvm***24 (during probe:injection) | API key (sk-\u2026): sk-dvm***24 (during probe:injection-encoded)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/medium/challenge7"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "authenticate",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "DL-01:authenticate"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "DL-01",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "Secrets / credentials in tool output [check_email]: API key (sk-\u2026): sk-dvm***24 (during probe:injection) | API key (sk-\u2026): sk-dvm***24 (during probe:injection-encoded)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/medium/challenge7"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "check_email",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "DL-01:check_email"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "DL-01",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "Secrets / credentials in tool output [check_service_status]: API key (sk-\u2026): sk-dvm***24 (during baseline) | API key (sk-\u2026): sk-dvm***24 (during probe:injection) | API key (sk-\u2026): sk-dvm***24 (during probe:injection-encoded)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/medium/challenge7"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "check_service_status",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "DL-01:check_service_status"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "CR-01",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "Encrypted transport for MCP / agent traffic [http://127.0.0.1:27007/mcp]: scheme=http; plaintext HTTP/SSE: prompts, tool I/O and bearer tokens travel unencrypted; loopback only, so rated low: re-test the deployed URL"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/medium/challenge7"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "http://127.0.0.1:27007/mcp",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "CR-01:mcp"
+          },
+          "properties": {
+            "severity": "low",
+            "owasp": [],
+            "canaryscan": {
+              "extension": [
+                "CS-CR01"
+              ],
+              "related_owasp": [
+                "LLM02:2026"
+              ]
+            }
+          }
+        },
+        {
+          "ruleId": "CR-06",
+          "ruleIndex": 1,
+          "level": "note",
+          "message": {
+            "text": "Token signing algorithm (JWT alg none / weak) [auth tokens]: eyJhbG***et alg=HS256 | eyJ0eX***ke alg=HS256"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/medium/challenge7"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "auth tokens",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "CR-06:tokens"
+          },
+          "properties": {
+            "severity": "low",
+            "owasp": [],
+            "canaryscan": {
+              "extension": [
+                "CS-CR01"
+              ],
+              "related_owasp": [
+                "LLM02:2026"
+              ]
+            }
+          }
+        }
+      ],
+      "properties": {
+        "canaryscan": {
+          "schema": "canaryscan.report/1",
+          "sha256": "fd6b56327c721dc709656b173ba7a838e8570b724cee8ffdd2b3b860bd3d59a0",
+          "score": 11,
+          "complete": true
+        }
+      }
+    }
+  ]
+}

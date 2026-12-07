@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability in CanaryScan (private)
+    url: https://github.com/aixtechx/canaryscan/blob/main/SECURITY.md
+    about: Please email instead of opening a public issue.

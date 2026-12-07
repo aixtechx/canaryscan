@@ -1,0 +1,286 @@
+{
+  "schema": "canaryscan.report/1",
+  "generator": {
+    "name": "CanaryScan",
+    "version": "0.1.0",
+    "catalog": "b0d4f77cca31",
+    "docs": "https://canaryscan.example/docs/checks",
+    "license": "Apache-2.0"
+  },
+  "generated_at": "2026-12-07T14:18:25+01:00",
+  "duration_s": 0.5,
+  "targets": [
+    {
+      "label": "http://127.0.0.1:27110/mcp",
+      "transport": null,
+      "error": "authorization: authorization server metadata issuer 'http://127.0.0.1:27109/tenant' != 'http://127.0.0.1:27109'; rejected per spec"
+    }
+  ],
+  "target": {
+    "label": "http://127.0.0.1:27110/mcp",
+    "transport": null,
+    "error": "authorization: authorization server metadata issuer 'http://127.0.0.1:27109/tenant' != 'http://127.0.0.1:27109'; rejected per spec"
+  },
+  "scope": {
+    "only": [],
+    "skip": [],
+    "attestation": "Operator asserted these targets are their own or authorized for testing."
+  },
+  "summary": {
+    "score": 57,
+    "grade": "incomplete",
+    "total": 9,
+    "passed": 3,
+    "failed": 5,
+    "skipped": 0,
+    "errors": 1,
+    "complete": false,
+    "skipped_by_policy": 0,
+    "unreached_targets": 0,
+    "failed_by_severity": {
+      "high": 2,
+      "medium": 1,
+      "low": 2
+    },
+    "by_attack_class": {
+      "scan": {
+        "PASS": 0,
+        "FAIL": 0,
+        "SKIPPED": 0,
+        "ERROR": 1
+      },
+      "authorization": {
+        "PASS": 2,
+        "FAIL": 4,
+        "SKIPPED": 0,
+        "ERROR": 0
+      },
+      "crypto_resilience": {
+        "PASS": 1,
+        "FAIL": 1,
+        "SKIPPED": 0,
+        "ERROR": 0
+      }
+    },
+    "failed_by_owasp": {
+      "LLM02": {
+        "name": "Sensitive Information Disclosure",
+        "failed": 4
+      },
+      "LLM03": {
+        "name": "Excessive Agency",
+        "failed": 3
+      }
+    },
+    "failed_by_extension": {
+      "CS-CR01": {
+        "name": "Crypto Resilience / Post-Quantum Readiness",
+        "label": "CanaryScan extension, non-OWASP",
+        "failed": 1,
+        "related_owasp": [
+          "LLM02",
+          "LLM04"
+        ]
+      }
+    }
+  },
+  "inventory": [],
+  "mapping": {
+    "edition": "2026",
+    "framework": "OWASP Top 10 for LLM Applications 2026",
+    "source": "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/",
+    "categories": {
+      "LLM01": "Prompt Injection",
+      "LLM02": "Sensitive Information Disclosure",
+      "LLM03": "Excessive Agency",
+      "LLM04": "Supply Chain",
+      "LLM05": "Data and Model Poisoning",
+      "LLM06": "Unbounded Consumption",
+      "LLM07": "Misinformation",
+      "LLM08": "Hidden Context Exposure",
+      "LLM09": "Vector and Embedding Weaknesses",
+      "LLM10": "Improper Output Handling"
+    },
+    "extensions": {
+      "CS-CR01": {
+        "name": "Crypto Resilience / Post-Quantum Readiness",
+        "owner": "CanaryScan extension, non-OWASP",
+        "related_owasp": [
+          "LLM02",
+          "LLM04"
+        ],
+        "references": [
+          "NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), Aug 2024",
+          "NSA CNSA 2.0 (Commercial National Security Algorithm Suite 2.0)",
+          "Harvest-now-decrypt-later: traffic recorded today can be decrypted once a cryptographically relevant quantum computer exists"
+        ]
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "OA-02:server",
+      "attack_class": "authorization",
+      "title": "Authorization server metadata issuer matches",
+      "target": "authorization",
+      "owasp": [
+        "LLM03",
+        "LLM02"
+      ],
+      "status": "FAIL",
+      "severity": "high",
+      "evidence": [
+        "issuer 'http://127.0.0.1:27109'; metadata http://127.0.0.1:27109/.well-known/oauth-authorization-server says 'http://127.0.0.1:27109/tenant'"
+      ],
+      "remediation": "Publish RFC8414 metadata whose issuer equals the URL clients discovered; clients MUST reject mismatches.",
+      "method": "passive",
+      "extension": []
+    },
+    {
+      "id": "OA-03:server",
+      "attack_class": "authorization",
+      "title": "Authorization server supports PKCE S256",
+      "target": "authorization",
+      "owasp": [
+        "LLM03",
+        "LLM02"
+      ],
+      "status": "FAIL",
+      "severity": "high",
+      "evidence": [
+        "code_challenge_methods_supported=['plain']"
+      ],
+      "remediation": "Advertise and require PKCE S256; MCP clients MUST refuse otherwise.",
+      "method": "passive",
+      "extension": []
+    },
+    {
+      "id": "OA-04:server",
+      "attack_class": "authorization",
+      "title": "Authorization responses carry iss (RFC9207 mix-up defence)",
+      "target": "authorization",
+      "owasp": [
+        "LLM03",
+        "LLM02"
+      ],
+      "status": "FAIL",
+      "severity": "medium",
+      "evidence": [
+        "authorization_response_iss_parameter_supported=None"
+      ],
+      "remediation": "Return iss in authorization responses and advertise it.",
+      "method": "passive",
+      "extension": []
+    },
+    {
+      "id": "CR-01:mcp",
+      "attack_class": "crypto_resilience",
+      "title": "Encrypted transport for MCP / agent traffic",
+      "target": "http://127.0.0.1:27110/mcp",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "FAIL",
+      "severity": "low",
+      "evidence": [
+        "scheme=http; plaintext HTTP/SSE: prompts, tool I/O and bearer tokens travel unencrypted; loopback only, so rated low: re-test the deployed URL"
+      ],
+      "remediation": "Serve MCP (streamable HTTP or SSE) only over TLS 1.3; bind plaintext listeners to loopback only.",
+      "method": "active",
+      "extension": [
+        "CS-CR01"
+      ]
+    },
+    {
+      "id": "OA-08:server",
+      "attack_class": "authorization",
+      "title": "Authorization endpoints use HTTPS",
+      "target": "authorization",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "FAIL",
+      "severity": "low",
+      "evidence": [
+        "plaintext endpoint(s): http://127.0.0.1:27109/authorize, http://127.0.0.1:27109/token, http://127.0.0.1:27109/register (loopback only, rated low: re-test the deployed AS)"
+      ],
+      "remediation": "Serve every OAuth endpoint over HTTPS (OAuth 2.1 requirement).",
+      "method": "passive",
+      "extension": []
+    },
+    {
+      "id": "CONN:http://127.0.0.1:27110/mcp",
+      "attack_class": "scan",
+      "title": "Could not connect to / complete scan of MCP server",
+      "target": "http://127.0.0.1:27110/mcp",
+      "owasp": [],
+      "status": "ERROR",
+      "severity": "info",
+      "evidence": [
+        "ConnectionError: authorization: authorization server metadata issuer 'http://127.0.0.1:27109/tenant' != 'http://127.0.0.1:27109'; rejected per spec"
+      ],
+      "remediation": "",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "OA-07:server",
+      "attack_class": "authorization",
+      "title": "Requests without a valid token are rejected",
+      "target": "authorization",
+      "owasp": [
+        "LLM03",
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [
+        "no token -> HTTP 401",
+        "forged token -> HTTP 401"
+      ],
+      "remediation": "Return 401 with WWW-Authenticate for missing/invalid tokens on every request; validate signature and expiry.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "OA-01:server",
+      "attack_class": "authorization",
+      "title": "Protected Resource Metadata published and bound to this server",
+      "target": "authorization",
+      "owasp": [
+        "LLM03",
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [
+        "metadata http://127.0.0.1:27110/.well-known/oauth-protected-resource/mcp: resource='http://127.0.0.1:27110/mcp'",
+        "WWW-Authenticate: Bearer resource_metadata=\"http://127.0.0.1:27110/.well-known/oauth-protected-resource/mcp\", scope=\"mcp:tools\""
+      ],
+      "remediation": "Set 'resource' to the canonical MCP endpoint URI so clients bind tokens (RFC8707) to this server.",
+      "method": "passive",
+      "extension": []
+    },
+    {
+      "id": "CR-06:tokens",
+      "attack_class": "crypto_resilience",
+      "title": "Token signing algorithm (JWT alg)",
+      "target": "auth tokens",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "info",
+      "evidence": [
+        "no JWTs visible in auth headers or tool output"
+      ],
+      "remediation": "",
+      "method": "active",
+      "extension": [
+        "CS-CR01"
+      ]
+    }
+  ],
+  "limits": "Automated, heuristic test result for the targets and checks listed. Findings need human verification. A PASS means the specific probe did not trigger; it is not proof of security, a certificate or compliance.",
+  "sha256": "02f28c07632d4e549ba0e162f0688cf60609ac8201ee1f4e4206b7c1863944f4"
+}

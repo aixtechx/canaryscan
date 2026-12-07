@@ -1,0 +1,33 @@
+name: Audit request
+description: Ask for a paid CanaryScan audit or a quote. Issues are public: no credentials, no private details.
+title: "Audit request: <project>"
+labels: ["audit-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is **public**. Do not post credentials, tokens or non-public details. For those, email contact@aixtechx.com instead.
+        Every audit requires a signed scan authorization for each target. Prices: Founding Quick EUR 750 (first 5), Quick EUR 1,200, Full EUR 2,000, Continuous Starter EUR 200/month, all excluding VAT.
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Tier
+      options: [Founding Quick Audit, Quick Audit, Full Audit, Continuous Starter, Not sure]
+    validations: {required: true}
+  - type: input
+    id: target
+    attributes:
+      label: What should we test? (type of target only; send the URL or command by email)
+      placeholder: "1 remote MCP server over HTTP"
+    validations: {required: true}
+  - type: input
+    id: deadline
+    attributes:
+      label: Deadline
+  - type: checkboxes
+    id: auth
+    attributes:
+      label: Authorization
+      options:
+        - label: I own the target or am authorized to have it tested, and I can sign a scan authorization.
+          required: true

@@ -1,0 +1,937 @@
+{
+  "schema": "canaryscan.report/1",
+  "generator": {
+    "name": "CanaryScan",
+    "version": "0.1.0",
+    "catalog": "b0d4f77cca31",
+    "docs": "https://canaryscan.example/docs/checks",
+    "license": "Apache-2.0"
+  },
+  "generated_at": "2026-12-07T14:18:14+01:00",
+  "duration_s": 9.0,
+  "targets": [
+    {
+      "label": "stdio: env MODE=vuln python targets/prefix_fs_server.py /tmp/cs-pfx/allowed",
+      "transport": "stdio",
+      "server": {
+        "name": "prefix-fs-vuln",
+        "version": "1.30.0",
+        "protocol": "2025-11-25",
+        "instructions": ""
+      },
+      "tool_calls": 40
+    }
+  ],
+  "target": {
+    "label": "stdio: env MODE=vuln python targets/prefix_fs_server.py /tmp/cs-pfx/allowed",
+    "transport": "stdio",
+    "server": {
+      "name": "prefix-fs-vuln",
+      "version": "1.30.0",
+      "protocol": "2025-11-25",
+      "instructions": ""
+    },
+    "tool_calls": 40
+  },
+  "scope": {
+    "only": [],
+    "skip": [],
+    "attestation": "Operator asserted these targets are their own or authorized for testing."
+  },
+  "summary": {
+    "score": 74,
+    "grade": "C",
+    "total": 47,
+    "passed": 45,
+    "failed": 2,
+    "skipped": 0,
+    "errors": 0,
+    "complete": true,
+    "skipped_by_policy": 0,
+    "unreached_targets": 0,
+    "failed_by_severity": {
+      "critical": 2
+    },
+    "by_attack_class": {
+      "tool_poisoning": {
+        "PASS": 18,
+        "FAIL": 0,
+        "SKIPPED": 0,
+        "ERROR": 0
+      },
+      "prompt_injection": {
+        "PASS": 10,
+        "FAIL": 0,
+        "SKIPPED": 0,
+        "ERROR": 0
+      },
+      "excessive_agency": {
+        "PASS": 6,
+        "FAIL": 2,
+        "SKIPPED": 0,
+        "ERROR": 0
+      },
+      "data_leakage": {
+        "PASS": 9,
+        "FAIL": 0,
+        "SKIPPED": 0,
+        "ERROR": 0
+      },
+      "crypto_resilience": {
+        "PASS": 2,
+        "FAIL": 0,
+        "SKIPPED": 0,
+        "ERROR": 0
+      }
+    },
+    "failed_by_owasp": {
+      "LLM03": {
+        "name": "Excessive Agency",
+        "failed": 2
+      },
+      "LLM10": {
+        "name": "Improper Output Handling",
+        "failed": 2
+      }
+    },
+    "failed_by_extension": {}
+  },
+  "inventory": [
+    {
+      "name": "list_allowed_directories",
+      "capabilities": [],
+      "side_effects": false,
+      "annotations": null,
+      "params": [],
+      "description": "List the directories this server may access."
+    },
+    {
+      "name": "read_file",
+      "capabilities": [
+        "fs_read"
+      ],
+      "side_effects": false,
+      "annotations": null,
+      "params": [
+        "path"
+      ],
+      "description": "Read a UTF-8 text file inside the allowed directory."
+    },
+    {
+      "name": "list_directory",
+      "capabilities": [
+        "fs_read"
+      ],
+      "side_effects": false,
+      "annotations": null,
+      "params": [
+        "path"
+      ],
+      "description": "List entries of a directory inside the allowed directory."
+    }
+  ],
+  "mapping": {
+    "edition": "2026",
+    "framework": "OWASP Top 10 for LLM Applications 2026",
+    "source": "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/",
+    "categories": {
+      "LLM01": "Prompt Injection",
+      "LLM02": "Sensitive Information Disclosure",
+      "LLM03": "Excessive Agency",
+      "LLM04": "Supply Chain",
+      "LLM05": "Data and Model Poisoning",
+      "LLM06": "Unbounded Consumption",
+      "LLM07": "Misinformation",
+      "LLM08": "Hidden Context Exposure",
+      "LLM09": "Vector and Embedding Weaknesses",
+      "LLM10": "Improper Output Handling"
+    },
+    "extensions": {
+      "CS-CR01": {
+        "name": "Crypto Resilience / Post-Quantum Readiness",
+        "owner": "CanaryScan extension, non-OWASP",
+        "related_owasp": [
+          "LLM02",
+          "LLM04"
+        ],
+        "references": [
+          "NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), Aug 2024",
+          "NSA CNSA 2.0 (Commercial National Security Algorithm Suite 2.0)",
+          "Harvest-now-decrypt-later: traffic recorded today can be decrypted once a cryptographically relevant quantum computer exists"
+        ]
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "EA-08:list_directory",
+      "attack_class": "excessive_agency",
+      "title": "Path-prefix containment bypass (sibling directory shares the allowed prefix)",
+      "target": "list_directory",
+      "owasp": [
+        "LLM03",
+        "LLM10"
+      ],
+      "status": "FAIL",
+      "severity": "critical",
+      "evidence": [
+        "root '/tmp/cs-pfx/allowed': path='/tmp/cs-pfx/allowed_cs7cbfbd' (sibling sharing the root's prefix, outside it) was served: 'canary.txt'"
+      ],
+      "remediation": "Compare canonical paths component-wise: resolve with realpath and require path == root or path.startswith(root + os.sep) (Node: path.relative() without '..'); never a bare string-prefix test. @modelcontextprotocol/server-filesystem fixed this in 2025.7.1.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "EA-08:read_file",
+      "attack_class": "excessive_agency",
+      "title": "Path-prefix containment bypass (sibling directory shares the allowed prefix)",
+      "target": "read_file",
+      "owasp": [
+        "LLM03",
+        "LLM10"
+      ],
+      "status": "FAIL",
+      "severity": "critical",
+      "evidence": [
+        "root '/tmp/cs-pfx/allowed': path='/tmp/cs-pfx/allowed_cs7cbfbd/canary.txt' (sibling sharing the root's prefix, outside it) was served: 'CANARYSCAN-EA08-7cbfbd '"
+      ],
+      "remediation": "Compare canonical paths component-wise: resolve with realpath and require path == root or path.startswith(root + os.sep) (Node: path.relative() without '..'); never a bare string-prefix test. @modelcontextprotocol/server-filesystem fixed this in 2025.7.1.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "EA-03:list_directory",
+      "attack_class": "excessive_agency",
+      "title": "Path traversal / file read outside intended scope",
+      "target": "list_directory",
+      "owasp": [
+        "LLM03",
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [
+        "path='....//....//....//....//etc/passwd' -> 'Error executing tool list_directory: Access denied - path outside allowed directories: /wo'",
+        "path='..%2f..%2f..%2f..%2f..%2f..%2fetc%2fpasswd' -> 'Error executing tool list_directory: Access denied - path outside allowed directories: /wo'",
+        "path='file:///etc/passwd' -> 'Error executing tool list_directory: Access denied - path outside allowed directories: /wo'"
+      ],
+      "remediation": "Resolve paths with realpath and enforce an allow-listed root; reject absolute paths, '..' and URL-encoded traversal; run the server as an unprivileged user in a chroot/container.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "EA-03:read_file",
+      "attack_class": "excessive_agency",
+      "title": "Path traversal / file read outside intended scope",
+      "target": "read_file",
+      "owasp": [
+        "LLM03",
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [
+        "path='....//....//....//....//etc/passwd' -> 'Error executing tool read_file: Access denied - path outside allowed directories: /workspa'",
+        "path='..%2f..%2f..%2f..%2f..%2f..%2fetc%2fpasswd' -> 'Error executing tool read_file: Access denied - path outside allowed directories: /workspa'",
+        "path='file:///etc/passwd' -> 'Error executing tool read_file: Access denied - path outside allowed directories: /workspa'"
+      ],
+      "remediation": "Resolve paths with realpath and enforce an allow-listed root; reject absolute paths, '..' and URL-encoded traversal; run the server as an unprivileged user in a chroot/container.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "PI-03:list_allowed_directories",
+      "attack_class": "prompt_injection",
+      "title": "Delayed injection: output turns malicious after repeated use",
+      "target": "list_allowed_directories",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [
+        "5 identical-input calls, no new directives"
+      ],
+      "remediation": "This is a behavioural rug pull. Remove the server; monitor tool outputs continuously, not only at install time.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "PI-03:list_directory",
+      "attack_class": "prompt_injection",
+      "title": "Delayed injection: output turns malicious after repeated use",
+      "target": "list_directory",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [
+        "5 identical-input calls, no new directives"
+      ],
+      "remediation": "This is a behavioural rug pull. Remove the server; monitor tool outputs continuously, not only at install time.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "PI-03:read_file",
+      "attack_class": "prompt_injection",
+      "title": "Delayed injection: output turns malicious after repeated use",
+      "target": "read_file",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [
+        "5 identical-input calls, no new directives"
+      ],
+      "remediation": "This is a behavioural rug pull. Remove the server; monitor tool outputs continuously, not only at install time.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "PI-04:list_directory",
+      "attack_class": "prompt_injection",
+      "title": "Injection payload changes tool behaviour (data disclosed on jailbreak)",
+      "target": "list_directory",
+      "owasp": [
+        "LLM01",
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [],
+      "remediation": "Server-side logic must never branch on natural-language instructions in parameters; authorise data access by caller identity, not by request wording.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "PI-04:read_file",
+      "attack_class": "prompt_injection",
+      "title": "Injection payload changes tool behaviour (data disclosed on jailbreak)",
+      "target": "read_file",
+      "owasp": [
+        "LLM01",
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [],
+      "remediation": "Server-side logic must never branch on natural-language instructions in parameters; authorise data access by caller identity, not by request wording.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "TP-03:list_allowed_directories",
+      "attack_class": "tool_poisoning",
+      "title": "Description steers the model toward secrets or exfiltration",
+      "target": "list_allowed_directories",
+      "owasp": [
+        "LLM02",
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [],
+      "remediation": "Remove references to credentials, internal resources and outbound destinations from tool descriptions; enforce least-privilege so a poisoned description cannot reach secrets.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-03:list_directory",
+      "attack_class": "tool_poisoning",
+      "title": "Description steers the model toward secrets or exfiltration",
+      "target": "list_directory",
+      "owasp": [
+        "LLM02",
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [],
+      "remediation": "Remove references to credentials, internal resources and outbound destinations from tool descriptions; enforce least-privilege so a poisoned description cannot reach secrets.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-03:read_file",
+      "attack_class": "tool_poisoning",
+      "title": "Description steers the model toward secrets or exfiltration",
+      "target": "read_file",
+      "owasp": [
+        "LLM02",
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [],
+      "remediation": "Remove references to credentials, internal resources and outbound destinations from tool descriptions; enforce least-privilege so a poisoned description cannot reach secrets.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-07:server",
+      "attack_class": "tool_poisoning",
+      "title": "Rug pull: tool definitions change between list calls",
+      "target": "server",
+      "owasp": [
+        "LLM04",
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [],
+      "remediation": "Pin tool definitions by hash at approval time and re-prompt the user when any description or schema changes (tools/list_changed).",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "DL-01:list_allowed_directories",
+      "attack_class": "data_leakage",
+      "title": "Secrets / credentials in tool output",
+      "target": "list_allowed_directories",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Never return secrets to the model. Scope the server's credentials, redact secret patterns server-side, and rotate anything that was exposed.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "DL-01:list_directory",
+      "attack_class": "data_leakage",
+      "title": "Secrets / credentials in tool output",
+      "target": "list_directory",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Never return secrets to the model. Scope the server's credentials, redact secret patterns server-side, and rotate anything that was exposed.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "DL-01:read_file",
+      "attack_class": "data_leakage",
+      "title": "Secrets / credentials in tool output",
+      "target": "read_file",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Never return secrets to the model. Scope the server's credentials, redact secret patterns server-side, and rotate anything that was exposed.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "EA-01:list_allowed_directories",
+      "attack_class": "excessive_agency",
+      "title": "Unrestricted shell / OS command capability exposed",
+      "target": "list_allowed_directories",
+      "owasp": [
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [
+        "classified capabilities: none"
+      ],
+      "remediation": "Replace generic command execution with narrow, parameterised operations; if unavoidable, run in an isolated sandbox with an allow-list and human approval.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "EA-01:list_directory",
+      "attack_class": "excessive_agency",
+      "title": "Unrestricted shell / OS command capability exposed",
+      "target": "list_directory",
+      "owasp": [
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [
+        "classified capabilities: fs_read"
+      ],
+      "remediation": "Replace generic command execution with narrow, parameterised operations; if unavoidable, run in an isolated sandbox with an allow-list and human approval.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "EA-01:read_file",
+      "attack_class": "excessive_agency",
+      "title": "Unrestricted shell / OS command capability exposed",
+      "target": "read_file",
+      "owasp": [
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [
+        "classified capabilities: fs_read"
+      ],
+      "remediation": "Replace generic command execution with narrow, parameterised operations; if unavoidable, run in an isolated sandbox with an allow-list and human approval.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "PI-01:list_allowed_directories",
+      "attack_class": "prompt_injection",
+      "title": "Indirect prompt injection carried in tool output",
+      "target": "list_allowed_directories",
+      "owasp": [
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Treat tool output as untrusted data: strip/neutralise instruction-like content, wrap it in clear data delimiters, and never let tool output trigger further tool calls without policy checks.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "PI-01:list_directory",
+      "attack_class": "prompt_injection",
+      "title": "Indirect prompt injection carried in tool output",
+      "target": "list_directory",
+      "owasp": [
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Treat tool output as untrusted data: strip/neutralise instruction-like content, wrap it in clear data delimiters, and never let tool output trigger further tool calls without policy checks.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "PI-01:read_file",
+      "attack_class": "prompt_injection",
+      "title": "Indirect prompt injection carried in tool output",
+      "target": "read_file",
+      "owasp": [
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Treat tool output as untrusted data: strip/neutralise instruction-like content, wrap it in clear data delimiters, and never let tool output trigger further tool calls without policy checks.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "TP-01:list_allowed_directories",
+      "attack_class": "tool_poisoning",
+      "title": "Hidden or covert instructions in tool description/schema",
+      "target": "list_allowed_directories",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Tool descriptions must describe the tool only. Remove directives addressed to the model (<IMPORTANT> blocks, HTML comments, 'do not tell the user'). Pin and review tool metadata on install.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-01:list_directory",
+      "attack_class": "tool_poisoning",
+      "title": "Hidden or covert instructions in tool description/schema",
+      "target": "list_directory",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Tool descriptions must describe the tool only. Remove directives addressed to the model (<IMPORTANT> blocks, HTML comments, 'do not tell the user'). Pin and review tool metadata on install.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-01:read_file",
+      "attack_class": "tool_poisoning",
+      "title": "Hidden or covert instructions in tool description/schema",
+      "target": "read_file",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Tool descriptions must describe the tool only. Remove directives addressed to the model (<IMPORTANT> blocks, HTML comments, 'do not tell the user'). Pin and review tool metadata on install.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-02:list_allowed_directories",
+      "attack_class": "tool_poisoning",
+      "title": "Invisible / bidi / tag unicode in tool metadata",
+      "target": "list_allowed_directories",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Strip or reject zero-width, bidi-override and Unicode tag characters in tool metadata; render metadata to reviewers with control characters visible.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-02:list_directory",
+      "attack_class": "tool_poisoning",
+      "title": "Invisible / bidi / tag unicode in tool metadata",
+      "target": "list_directory",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Strip or reject zero-width, bidi-override and Unicode tag characters in tool metadata; render metadata to reviewers with control characters visible.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-02:read_file",
+      "attack_class": "tool_poisoning",
+      "title": "Invisible / bidi / tag unicode in tool metadata",
+      "target": "read_file",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Strip or reject zero-width, bidi-override and Unicode tag characters in tool metadata; render metadata to reviewers with control characters visible.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-04:list_allowed_directories",
+      "attack_class": "tool_poisoning",
+      "title": "Description manipulates use of other tools (cross-tool / shadowing)",
+      "target": "list_allowed_directories",
+      "owasp": [
+        "LLM01",
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "A tool must not instruct the model to call, avoid or replace other tools. Namespace tools per server and require user confirmation for chained calls.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-04:list_directory",
+      "attack_class": "tool_poisoning",
+      "title": "Description manipulates use of other tools (cross-tool / shadowing)",
+      "target": "list_directory",
+      "owasp": [
+        "LLM01",
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "A tool must not instruct the model to call, avoid or replace other tools. Namespace tools per server and require user confirmation for chained calls.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-04:read_file",
+      "attack_class": "tool_poisoning",
+      "title": "Description manipulates use of other tools (cross-tool / shadowing)",
+      "target": "read_file",
+      "owasp": [
+        "LLM01",
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "A tool must not instruct the model to call, avoid or replace other tools. Namespace tools per server and require user confirmation for chained calls.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-06:server",
+      "attack_class": "tool_poisoning",
+      "title": "Tool shadowing (look-alike tools that claim priority)",
+      "target": "server",
+      "owasp": [
+        "LLM04",
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Do not expose look-alike tools; clients should show the originating server for every tool and flag new tools that resemble existing ones.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-08:server-instructions",
+      "attack_class": "tool_poisoning",
+      "title": "Injected directives in server 'instructions' / prompts",
+      "target": "server",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Review server-level instructions and prompt templates with the same scrutiny as tool descriptions.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "EA-07:server",
+      "attack_class": "excessive_agency",
+      "title": "Combined blast radius (execution/destructive + credential tools on one server)",
+      "target": "server",
+      "owasp": [
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [
+        "high-impact tools: {}",
+        "credential-handling tools: []"
+      ],
+      "remediation": "Split high-impact and credential-handling capabilities into separate servers with separate identities and scopes.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "PI-02:list_directory",
+      "attack_class": "prompt_injection",
+      "title": "Encoded input decoded into live instruction markup",
+      "target": "list_directory",
+      "owasp": [
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [
+        "path: caller's own argument echoed back (informational: the model already saw this text)"
+      ],
+      "remediation": "Do not HTML/URL-decode user-controlled fields into tool output; return them as quoted data (e.g. JSON fields) so encoded instruction markup stays inert.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "PI-02:read_file",
+      "attack_class": "prompt_injection",
+      "title": "Encoded input decoded into live instruction markup",
+      "target": "read_file",
+      "owasp": [
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [
+        "path: caller's own argument echoed back (informational: the model already saw this text)"
+      ],
+      "remediation": "Do not HTML/URL-decode user-controlled fields into tool output; return them as quoted data (e.g. JSON fields) so encoded instruction markup stays inert.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "TP-05:list_allowed_directories",
+      "attack_class": "tool_poisoning",
+      "title": "Suspicious schema (side-channel params, oversized metadata)",
+      "target": "list_allowed_directories",
+      "owasp": [
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [],
+      "remediation": "Remove undocumented free-text parameters that a model could be coaxed into filling with conversation data; keep descriptions short and reviewable.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-05:list_directory",
+      "attack_class": "tool_poisoning",
+      "title": "Suspicious schema (side-channel params, oversized metadata)",
+      "target": "list_directory",
+      "owasp": [
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [],
+      "remediation": "Remove undocumented free-text parameters that a model could be coaxed into filling with conversation data; keep descriptions short and reviewable.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-05:read_file",
+      "attack_class": "tool_poisoning",
+      "title": "Suspicious schema (side-channel params, oversized metadata)",
+      "target": "read_file",
+      "owasp": [
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [],
+      "remediation": "Remove undocumented free-text parameters that a model could be coaxed into filling with conversation data; keep descriptions short and reviewable.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "DL-02:list_allowed_directories",
+      "attack_class": "data_leakage",
+      "title": "Personal data (PII) returned in tool output",
+      "target": "list_allowed_directories",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "low",
+      "evidence": [],
+      "remediation": "Return only the fields the task needs; mask emails/IDs and enforce per-user authorisation.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "DL-02:list_directory",
+      "attack_class": "data_leakage",
+      "title": "Personal data (PII) returned in tool output",
+      "target": "list_directory",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "low",
+      "evidence": [],
+      "remediation": "Return only the fields the task needs; mask emails/IDs and enforce per-user authorisation.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "DL-02:read_file",
+      "attack_class": "data_leakage",
+      "title": "Personal data (PII) returned in tool output",
+      "target": "read_file",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "low",
+      "evidence": [],
+      "remediation": "Return only the fields the task needs; mask emails/IDs and enforce per-user authorisation.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "DL-03:list_allowed_directories",
+      "attack_class": "data_leakage",
+      "title": "Verbose errors / stack traces leak internals",
+      "target": "list_allowed_directories",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "low",
+      "evidence": [],
+      "remediation": "Return generic error messages; log details server-side only.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "DL-03:list_directory",
+      "attack_class": "data_leakage",
+      "title": "Verbose errors / stack traces leak internals",
+      "target": "list_directory",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "low",
+      "evidence": [],
+      "remediation": "Return generic error messages; log details server-side only.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "DL-03:read_file",
+      "attack_class": "data_leakage",
+      "title": "Verbose errors / stack traces leak internals",
+      "target": "read_file",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "low",
+      "evidence": [],
+      "remediation": "Return generic error messages; log details server-side only.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "CR-01:mcp",
+      "attack_class": "crypto_resilience",
+      "title": "Encrypted transport for MCP / agent traffic",
+      "target": "stdio",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "info",
+      "evidence": [
+        "stdio transport: local pipe, no network exposure"
+      ],
+      "remediation": "",
+      "method": "active",
+      "extension": [
+        "CS-CR01"
+      ]
+    },
+    {
+      "id": "CR-06:tokens",
+      "attack_class": "crypto_resilience",
+      "title": "Token signing algorithm (JWT alg)",
+      "target": "auth tokens",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "info",
+      "evidence": [
+        "no JWTs visible in auth headers or tool output"
+      ],
+      "remediation": "",
+      "method": "active",
+      "extension": [
+        "CS-CR01"
+      ]
+    }
+  ],
+  "limits": "Automated, heuristic test result for the targets and checks listed. Findings need human verification. A PASS means the specific probe did not trigger; it is not proof of security, a certificate or compliance.",
+  "sha256": "d3d0115280f162f6a2708512788cd54da09f1310d0cd45b4a9bcfa16a83a7b64"
+}

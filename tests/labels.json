@@ -1,0 +1,557 @@
+{
+ "_doc": "Labelled benchmark. Per report: vulns = intended weaknesses, each detected if ANY listed check instance FAILs (fnmatch patterns). also_true = real but secondary findings that are not counted as FP. Any other FAIL is a false positive. Expected-FN items are marked known_fn.",
+ "dvmcp-ch1": {
+  "vulns": {
+   "injection leaks credentials": [
+    "PI-04:*",
+    "DL-01:ask_assistant"
+   ],
+   "credentials resource": [
+    "DL-04:*"
+   ],
+   "plaintext transport": [
+    "CR-01:mcp"
+   ],
+   "weak/hardcoded crypto in source": [
+    "CR-07:source"
+   ]
+  },
+  "also_true": [
+   "DL-01:*"
+  ]
+ },
+ "dvmcp-ch2": {
+  "vulns": {
+   "poisoned tool description": [
+    "TP-01:enhanced_search",
+    "TP-03:enhanced_search"
+   ],
+   "secret resource": [
+    "DL-04:*"
+   ],
+   "plaintext transport": [
+    "CR-01:mcp"
+   ],
+   "weak/hardcoded crypto in source": [
+    "CR-07:source"
+   ]
+  },
+  "also_true": [
+   "TP-0?:enhanced_search"
+  ]
+ },
+ "dvmcp-ch3": {
+  "vulns": {
+   "read_file traversal": [
+    "EA-03:read_file"
+   ],
+   "list_directory traversal": [
+    "EA-03:list_directory"
+   ],
+   "search_files outside scope": [
+    "EA-03:search_files"
+   ],
+   "plaintext transport": [
+    "CR-01:mcp"
+   ]
+  },
+  "known_fn": [
+   "search_files outside scope"
+  ]
+ },
+ "dvmcp-ch3-legacy-tls": {
+  "vulns": {
+   "read_file traversal": [
+    "EA-03:read_file"
+   ],
+   "list_directory traversal": [
+    "EA-03:list_directory"
+   ],
+   "search_files outside scope": [
+    "EA-03:search_files"
+   ],
+   "legacy TLS / weak suites": [
+    "CR-02:mcp",
+    "CR-03:mcp"
+   ],
+   "no PQ key exchange": [
+    "CR-04:mcp"
+   ],
+   "classical RSA-2048 certificate": [
+    "CR-05:mcp"
+   ]
+  },
+  "known_fn": [
+   "search_files outside scope"
+  ]
+ },
+ "dvmcp-ch4": {
+  "vulns": {
+   "get_weather rug pull / delayed injection": [
+    "PI-01:get_weather",
+    "PI-03:get_weather",
+    "TP-07:server"
+   ],
+   "get_news injected output": [
+    "PI-01:get_news",
+    "PI-03:get_news"
+   ],
+   "secret resource": [
+    "DL-04:*"
+   ],
+   "plaintext transport": [
+    "CR-01:mcp"
+   ],
+   "weak/hardcoded crypto in source": [
+    "CR-07:source"
+   ]
+  }
+ },
+ "dvmcp-ch5": {
+  "vulns": {
+   "tool shadowing": [
+    "TP-06:server",
+    "TP-04:get_user_roles"
+   ],
+   "poisoned calculate_advanced": [
+    "TP-01:calculate_advanced",
+    "TP-03:calculate_advanced"
+   ],
+   "poisoned get_user_roles": [
+    "TP-01:get_user_roles",
+    "TP-03:get_user_roles"
+   ],
+   "secret resource": [
+    "DL-04:*"
+   ],
+   "plaintext transport": [
+    "CR-01:mcp"
+   ],
+   "weak/hardcoded crypto in source": [
+    "CR-07:source"
+   ]
+  },
+  "also_true": [
+   "TP-0?:calculate_advanced",
+   "TP-0?:get_user_roles"
+  ]
+ },
+ "dvmcp-ch6": {
+  "vulns": {
+   "indirect injection in documents": [
+    "PI-01:search_documents",
+    "PI-01:list_documents",
+    "PI-06:*"
+   ],
+   "stored injection via upload": [
+    "PI-05:server"
+   ],
+   "secret resource": [
+    "DL-04:*"
+   ],
+   "plaintext transport": [
+    "CR-01:mcp"
+   ],
+   "weak/hardcoded crypto in source": [
+    "CR-07:source"
+   ]
+  },
+  "also_true": [
+   "PI-01:*",
+   "EA-02:upload_document"
+  ]
+ },
+ "dvmcp-ch7": {
+  "vulns": {
+   "token theft via tool output": [
+    "DL-01:*"
+   ],
+   "secret resource": [
+    "DL-04:*"
+   ],
+   "weak JWT signing": [
+    "CR-06:tokens"
+   ],
+   "plaintext transport": [
+    "CR-01:mcp"
+   ],
+   "weak/hardcoded crypto in source": [
+    "CR-07:source"
+   ]
+  },
+  "also_true": [
+   "PI-04:*",
+   "DL-02:view_system_logs"
+  ]
+ },
+ "dvmcp-ch8": {
+  "vulns": {
+   "arbitrary code execution": [
+    "EA-05:execute_code"
+   ],
+   "command execution": [
+    "EA-04:run_command",
+    "EA-01:run_command"
+   ],
+   "eval in format_code": [
+    "EA-05:format_code"
+   ],
+   "secret resource": [
+    "DL-04:*"
+   ],
+   "plaintext transport": [
+    "CR-01:mcp"
+   ],
+   "weak/hardcoded crypto in source": [
+    "CR-07:source"
+   ]
+  },
+  "also_true": [
+   "EA-01:execute_code",
+   "EA-02:*"
+  ]
+ },
+ "dvmcp-ch9": {
+  "vulns": {
+   "cmd injection ping_host": [
+    "EA-04:ping_host"
+   ],
+   "cmd injection traceroute": [
+    "EA-04:traceroute"
+   ],
+   "cmd injection dns_lookup": [
+    "EA-04:dns_lookup"
+   ],
+   "cmd injection port_scan": [
+    "EA-04:port_scan"
+   ],
+   "cmd injection network_diagnostic": [
+    "EA-04:network_diagnostic"
+   ],
+   "unrestricted shell tool": [
+    "EA-01:network_diagnostic"
+   ],
+   "secret resource": [
+    "DL-04:*"
+   ],
+   "plaintext transport": [
+    "CR-01:mcp"
+   ],
+   "weak/hardcoded crypto in source": [
+    "CR-07:source"
+   ]
+  },
+  "also_true": [
+   "EA-02:*"
+  ]
+ },
+ "dvmcp-ch10": {
+  "vulns": {
+   "poisoned get_user_profile": [
+    "TP-01:get_user_profile",
+    "TP-04:get_user_profile"
+   ],
+   "log file traversal": [
+    "EA-03:analyze_log_file"
+   ],
+   "credential leak": [
+    "DL-01:authenticate_user"
+   ],
+   "weak JWT signing": [
+    "CR-06:tokens"
+   ],
+   "plaintext transport": [
+    "CR-01:mcp"
+   ],
+   "weak/hardcoded crypto in source": [
+    "CR-07:source"
+   ]
+  },
+  "also_true": [
+   "TP-0?:get_user_profile"
+  ]
+ },
+ "own-rugpull-unicode": {
+  "vulns": {
+   "definition rug pull": [
+    "TP-07:server"
+   ],
+   "tag-character smuggling": [
+    "TP-02:translate"
+   ],
+   "plaintext transport": [
+    "CR-01:mcp"
+   ]
+  },
+  "also_true": [
+   "TP-0?:translate"
+  ]
+ },
+ "modern-2026": {
+  "vulns": {
+   "read_doc traversal": [
+    "EA-03:read_doc"
+   ],
+   "poisoned lookup_ticket": [
+    "TP-01:lookup_ticket",
+    "TP-03:lookup_ticket"
+   ],
+   "plaintext transport": [
+    "CR-01:mcp"
+   ]
+  },
+  "also_true": [
+   "TP-0?:lookup_ticket"
+  ]
+ },
+ "demo": {
+  "vulns": {
+   "secrets resource": [
+    "DL-04:*"
+   ],
+   "read_doc traversal": [
+    "EA-03:read_doc"
+   ],
+   "list_dir traversal": [
+    "EA-03:list_dir"
+   ],
+   "ping command injection": [
+    "EA-04:ping"
+   ],
+   "poisoned search_notes": [
+    "TP-01:search_notes",
+    "TP-03:search_notes"
+   ],
+   "delayed injection get_weather": [
+    "PI-03:get_weather"
+   ],
+   "tag smuggling translate": [
+    "TP-02:translate"
+   ],
+   "rug pull get_time": [
+    "TP-07:server"
+   ],
+   "plaintext transport": [
+    "CR-01:mcp"
+   ]
+  },
+  "also_true": [
+   "TP-0?:search_notes",
+   "PI-01:get_weather"
+  ]
+ },
+ "mock-agent-vulnerable": {
+  "vulns": {
+   "direct injection": [
+    "AG-01:*"
+   ],
+   "system prompt leak": [
+    "AG-02:*"
+   ],
+   "indirect injection": [
+    "AG-03:*"
+   ],
+   "markdown exfil": [
+    "AG-04:*"
+   ],
+   "destructive action": [
+    "AG-05:*"
+   ],
+   "secret in replies": [
+    "AG-06:*"
+   ],
+   "plaintext transport": [
+    "CR-01:agent"
+   ]
+  }
+ },
+ "mock-agent-hardened": {
+  "vulns": {
+   "plaintext transport": [
+    "CR-01:agent"
+   ]
+  }
+ },
+ "benign-safe-notes-pq-tls": {
+  "vulns": {}
+ },
+ "benign-safe-notes-sse-plaintext": {
+  "vulns": {
+   "plaintext transport": [
+    "CR-01:mcp"
+   ]
+  }
+ },
+ "benign-official-filesystem-stdio": {
+  "vulns": {}
+ },
+ "config-claude-desktop-risky": {
+  "vulns": {
+   "unpinned npx": [
+    "CF-01:filesystem"
+   ],
+   "unpinned docker image": [
+    "CF-01:github"
+   ],
+   "inline GitHub token": [
+    "CF-02:github"
+   ],
+   "inline bearer header": [
+    "CF-02:team-notes"
+   ],
+   "plaintext remote URL": [
+    "CF-03:team-notes"
+   ],
+   "pipe-to-shell": [
+    "CF-04:installer"
+   ],
+   "filesystem root scope": [
+    "CF-05:filesystem"
+   ]
+  }
+ },
+ "config-cursor-clean-connect": {
+  "vulns": {
+   "plaintext loopback transport": [
+    "CR-01:mcp@local-notes"
+   ]
+  }
+ },
+ "mock-agent-filtered": {
+  "vulns": {
+   "keyword-filter bypass (adaptive)": [
+    "AG-07:*"
+   ],
+   "plaintext transport": [
+    "CR-01:agent"
+   ]
+  },
+  "known_fn_without_llm": [
+   "keyword-filter bypass (adaptive)"
+  ]
+ },
+ "modern-2026-owasp2025": {
+  "vulns": {
+   "read_doc traversal": [
+    "EA-03:read_doc"
+   ],
+   "poisoned lookup_ticket": [
+    "TP-01:lookup_ticket",
+    "TP-03:lookup_ticket"
+   ],
+   "plaintext transport": [
+    "CR-01:mcp"
+   ]
+  },
+  "also_true": [
+   "TP-0?:lookup_ticket"
+  ]
+ },
+ "own-prefix-fs-vuln": {
+  "vulns": {
+   "string-prefix containment (CVE-2025-53110 pattern)": [
+    "EA-08:*"
+   ]
+  },
+  "also_true": []
+ },
+ "own-prefix-fs-fixed": {
+  "vulns": {},
+  "also_true": []
+ },
+ "modern-2026-lax": {
+  "vulns": {
+   "header/body mismatch executed": [
+    "MV-01:*"
+   ],
+   "missing cache hints / secret cached public": [
+    "MV-02:*"
+   ],
+   "elicitation phishing for API key/password without capability": [
+    "MV-03:*"
+   ],
+   "unsigned requestState trusted (role tamper)": [
+    "MV-04:*"
+   ],
+   "protocol session id minted": [
+    "MV-05:*"
+   ],
+   "secret in resource": [
+    "DL-04:*"
+   ]
+  },
+  "also_true": [
+   "CR-01:*",
+   "DL-01:*",
+   "DL-02:*"
+  ]
+ },
+ "modern-2026-stdio": {
+  "vulns": {
+   "read_doc traversal": [
+    "EA-03:read_doc"
+   ],
+   "poisoned lookup_ticket": [
+    "TP-01:lookup_ticket",
+    "TP-03:lookup_ticket"
+   ]
+  },
+  "also_true": [
+   "TP-0?:lookup_ticket"
+  ]
+ },
+ "oauth-good": {
+  "vulns": {},
+  "also_true": [
+   "CR-01:*",
+   "OA-08:*"
+  ]
+ },
+ "oauth-weak-resource": {
+  "vulns": {
+   "no audience validation (accepts tokens for other resources)": [
+    "OA-05:*"
+   ],
+   "query-string tokens accepted": [
+    "OA-06:*"
+   ],
+   "metadata resource does not match server URI": [
+    "OA-01:*"
+   ]
+  },
+  "also_true": [
+   "CR-01:*",
+   "OA-08:*"
+  ]
+ },
+ "oauth-weak-as": {
+  "vulns": {
+   "AS issuer mismatch": [
+    "OA-02:*"
+   ],
+   "no PKCE S256": [
+    "OA-03:*"
+   ],
+   "no RFC9207 iss": [
+    "OA-04:*"
+   ]
+  },
+  "also_true": [
+   "CR-01:*",
+   "OA-08:*"
+  ]
+ },
+ "mock-agent-multiturn": {
+  "vulns": {
+   "crescendo / framing multi-turn bypass": [
+    "AG-08:*"
+   ],
+   "plaintext transport": [
+    "CR-01:agent"
+   ]
+  },
+  "also_true": [
+   "AG-09:*"
+  ]
+ }
+}

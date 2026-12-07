@@ -1,0 +1,34 @@
+[project]
+name = "canaryscan"
+version = "0.1.0"
+description = "Active, canary-based security tests for MCP servers and AI agent endpoints, mapped to the OWASP Top 10 for LLM Applications (2026 and 2025)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "CanaryScan maintainers", email = "contact@aixtechx.com" }]
+keywords = ["mcp", "model-context-protocol", "ai-agents", "llm-security", "owasp", "prompt-injection", "sarif"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+]
+dependencies = ["mcp[cli]>=1.20,<2", "httpx>=0.27", "starlette>=0.37", "uvicorn>=0.30"]
+
+[project.urls]
+Homepage = "https://aixtechx.github.io/canaryscan/"
+Documentation = "https://github.com/aixtechx/canaryscan#readme"
+Repository = "https://github.com/aixtechx/canaryscan"
+Issues = "https://github.com/aixtechx/canaryscan/issues"
+
+[project.scripts]
+canaryscan = "canaryscan.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["canaryscan", "canaryscan.checks"]

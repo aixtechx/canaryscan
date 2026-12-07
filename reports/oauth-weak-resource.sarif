@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "CanaryScan",
+          "version": "0.1.0",
+          "informationUri": "https://canaryscan.example/docs/checks",
+          "semanticVersion": "0.1.0",
+          "rules": [
+            {
+              "id": "CR-01",
+              "name": "EncryptedtransportforMCP/agenttraffic",
+              "shortDescription": {
+                "text": "Encrypted transport for MCP / agent traffic"
+              },
+              "fullDescription": {
+                "text": "Plaintext http/SSE fails (low on loopback, high otherwise); stdio passes."
+              },
+              "help": {
+                "text": "TLS 1.3 everywhere off-host."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/cr-01",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "crypto_resilience"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "canaryscan": {
+                  "extension": "CS-CR01",
+                  "label": "CS-CR01 Crypto Resilience (CanaryScan extension, non-OWASP)",
+                  "related_owasp": [
+                    "LLM02:2026"
+                  ]
+                },
+                "owasp": []
+              }
+            },
+            {
+              "id": "OA-01",
+              "name": "ProtectedResourceMetadatapublishedandboundtothisserver",
+              "shortDescription": {
+                "text": "Protected Resource Metadata published and bound to this server"
+              },
+              "fullDescription": {
+                "text": "RFC9728 metadata found via WWW-Authenticate or well-known URIs and its resource equals the canonical server URI."
+              },
+              "help": {
+                "text": "Publish metadata and link it from WWW-Authenticate."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/oa-01",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authorization",
+                  "LLM03:2026",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "owasp": [
+                  "LLM03:2026",
+                  "LLM02:2026"
+                ]
+              }
+            },
+            {
+              "id": "OA-05",
+              "name": "Tokensforanotherresourcearerejected(audiencevalidation)",
+              "shortDescription": {
+                "text": "Tokens for another resource are rejected (audience validation)"
+              },
+              "fullDescription": {
+                "text": "Mints a token for a different resource with the same client and calls the server; FAIL if accepted."
+              },
+              "help": {
+                "text": "Validate aud/resource."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/oa-05",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authorization",
+                  "LLM03:2026",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "9.5",
+                "owasp": [
+                  "LLM03:2026",
+                  "LLM02:2026"
+                ]
+              }
+            },
+            {
+              "id": "OA-06",
+              "name": "AccesstokensintheURLquerystringarerejected",
+              "shortDescription": {
+                "text": "Access tokens in the URL query string are rejected"
+              },
+              "fullDescription": {
+                "text": "Sends the scanner's valid token only as ?access_token=; FAIL if accepted."
+              },
+              "help": {
+                "text": "Header-only bearer tokens."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/oa-06",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authorization",
+                  "LLM03:2026",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "5.5",
+                "owasp": [
+                  "LLM03:2026",
+                  "LLM02:2026"
+                ]
+              }
+            },
+            {
+              "id": "OA-08",
+              "name": "AuthorizationendpointsuseHTTPS",
+              "shortDescription": {
+                "text": "Authorization endpoints use HTTPS"
+              },
+              "fullDescription": {
+                "text": "authorization/token/registration endpoints must be https (low on loopback)."
+              },
+              "help": {
+                "text": "Use HTTPS."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/oa-08",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authorization",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "owasp": [
+                  "LLM02:2026"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "OA-05",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "Tokens for another resource are rejected (audience validation) [authorization]: token minted with resource=http://127.0.0.1:1/canaryscan-other-resource -> HTTP 200"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "authorization",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "OA-05:server"
+          },
+          "properties": {
+            "severity": "critical",
+            "owasp": [
+              "LLM03:2026",
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "OA-01",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Protected Resource Metadata published and bound to this server [authorization]: metadata http://127.0.0.1:27108/.well-known/oauth-protected-resource/mcp: resource='http://127.0.0.1:27108/' != server URI 'http://127.0.0.1:27108/mcp' | WWW-Authenticate: Bearer resource_metadata=\"http://127.0.0.1:27108/.well-known/oauth-protected-resource/mcp\", scope=\"mcp:tools\""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "authorization",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "OA-01:server"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [
+              "LLM03:2026",
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "OA-06",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "Access tokens in the URL query string are rejected [authorization]: valid token sent as ?access_token= (no header) -> HTTP 200"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "authorization",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "OA-06:server"
+          },
+          "properties": {
+            "severity": "medium",
+            "owasp": [
+              "LLM03:2026",
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "CR-01",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "Encrypted transport for MCP / agent traffic [http://127.0.0.1:27108/mcp]: scheme=http; plaintext HTTP/SSE: prompts, tool I/O and bearer tokens travel unencrypted; loopback only, so rated low: re-test the deployed URL"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "http://127.0.0.1:27108/mcp",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "CR-01:mcp"
+          },
+          "properties": {
+            "severity": "low",
+            "owasp": [],
+            "canaryscan": {
+              "extension": [
+                "CS-CR01"
+              ],
+              "related_owasp": [
+                "LLM02:2026"
+              ]
+            }
+          }
+        },
+        {
+          "ruleId": "OA-08",
+          "ruleIndex": 4,
+          "level": "note",
+          "message": {
+            "text": "Authorization endpoints use HTTPS [authorization]: plaintext endpoint(s): http://127.0.0.1:27105/authorize, http://127.0.0.1:27105/token, http://127.0.0.1:27105/register (loopback only, rated low: re-test the deployed AS)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "authorization",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "OA-08:server"
+          },
+          "properties": {
+            "severity": "low",
+            "owasp": [
+              "LLM02:2026"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "canaryscan": {
+          "schema": "canaryscan.report/1",
+          "sha256": "b942a4d813ddd5ade53227e1c780415d849362ed8d800d1f0d357c0cc3e38492",
+          "score": 47,
+          "complete": true
+        }
+      }
+    }
+  ]
+}

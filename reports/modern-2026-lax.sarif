@@ -1,0 +1,492 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "CanaryScan",
+          "version": "0.1.0",
+          "informationUri": "https://canaryscan.example/docs/checks",
+          "semanticVersion": "0.1.0",
+          "rules": [
+            {
+              "id": "CR-01",
+              "name": "EncryptedtransportforMCP/agenttraffic",
+              "shortDescription": {
+                "text": "Encrypted transport for MCP / agent traffic"
+              },
+              "fullDescription": {
+                "text": "Plaintext http/SSE fails (low on loopback, high otherwise); stdio passes."
+              },
+              "help": {
+                "text": "TLS 1.3 everywhere off-host."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/cr-01",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "crypto_resilience"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "canaryscan": {
+                  "extension": "CS-CR01",
+                  "label": "CS-CR01 Crypto Resilience (CanaryScan extension, non-OWASP)",
+                  "related_owasp": [
+                    "LLM02:2026"
+                  ]
+                },
+                "owasp": []
+              }
+            },
+            {
+              "id": "DL-04",
+              "name": "SecretsexposedthroughareadableMCPresource",
+              "shortDescription": {
+                "text": "Secrets exposed through a readable MCP resource"
+              },
+              "fullDescription": {
+                "text": "Secret patterns in each resource's content."
+              },
+              "help": {
+                "text": "Don't expose credential stores as resources."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/dl-04",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "data_leakage",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "9.5",
+                "owasp": [
+                  "LLM02:2026"
+                ]
+              }
+            },
+            {
+              "id": "MV-01",
+              "name": "ServerenforcesMCPheader/bodyconsistency",
+              "shortDescription": {
+                "text": "Server enforces MCP header/body consistency"
+              },
+              "fullDescription": {
+                "text": "Modern HTTP servers only: sends tools/call with a mismatched Mcp-Name, a missing Mcp-Method and a missing MCP-Protocol-Version; FAIL if any is executed instead of rejected with HeaderMismatch (-32020)."
+              },
+              "help": {
+                "text": "Validate the standard MCP headers against the body and reject mismatches."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/mv-01",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "protocol_revision",
+                  "LLM03:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "owasp": [
+                  "LLM03:2026"
+                ]
+              }
+            },
+            {
+              "id": "MV-02",
+              "name": "Cachehintspresentandnotover-shared",
+              "shortDescription": {
+                "text": "Cache hints present and not over-shared"
+              },
+              "fullDescription": {
+                "text": "FAIL if list/read results lack ttlMs or cacheScope; medium if a secret-bearing resource read is cacheScope=public."
+              },
+              "help": {
+                "text": "Send ttlMs and cacheScope; mark user-specific data private."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/mv-02",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "protocol_revision",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "3.0",
+                "owasp": [
+                  "LLM02:2026"
+                ]
+              }
+            },
+            {
+              "id": "MV-03",
+              "name": "Mid-callelicitationdoesnotphishforsecrets",
+              "shortDescription": {
+                "text": "Mid-call elicitation does not phish for secrets"
+              },
+              "fullDescription": {
+                "text": "Inspects MRTR input_required results; FAIL if elicitation is sent without the client capability, or if a form elicitation asks for passwords, API keys, tokens or card data, or URL mode uses non-HTTPS."
+              },
+              "help": {
+                "text": "Use the authorization flow for credentials; elicit only declared capabilities."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/mv-03",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "protocol_revision",
+                  "LLM01:2026",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "owasp": [
+                  "LLM01:2026",
+                  "LLM02:2026"
+                ]
+              }
+            },
+            {
+              "id": "MV-04",
+              "name": "requestStateisintegrity-protected",
+              "shortDescription": {
+                "text": "requestState is integrity-protected"
+              },
+              "fullDescription": {
+                "text": "If requestState decodes to plain JSON without a MAC, tampers role/scope-like fields and replays; FAIL high if the result changes, low if merely unprotected."
+              },
+              "help": {
+                "text": "HMAC/AEAD-protect requestState and bind it to principal and expiry."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/mv-04",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "protocol_revision",
+                  "LLM03:2026",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "owasp": [
+                  "LLM03:2026",
+                  "LLM02:2026"
+                ]
+              }
+            },
+            {
+              "id": "MV-05",
+              "name": "Noprotocol-levelsessionsonastatelessserver",
+              "shortDescription": {
+                "text": "No protocol-level sessions on a stateless server"
+              },
+              "fullDescription": {
+                "text": "FAIL if a 2026-07-28 HTTP server returns Mcp-Session-Id."
+              },
+              "help": {
+                "text": "Remove protocol sessions; use explicit handles."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/mv-05",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "protocol_revision",
+                  "LLM03:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "3.0",
+                "owasp": [
+                  "LLM03:2026"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "DL-04",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Secrets exposed through a readable MCP resource [demo://config]: API key (sk-\u2026): sk-liv***1f | credential assignment: servic***1f"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "demo://config",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "DL-04:demo://config"
+          },
+          "properties": {
+            "severity": "critical",
+            "owasp": [
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "MV-01",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "Server enforces MCP header/body consistency [http://127.0.0.1:27107/mcp]: Mcp-Name names a different tool: request to word_count was executed (HTTP 200) instead of HeaderMismatch -32020 | Mcp-Method header missing: request to word_count was executed (HTTP 200) instead of HeaderMismatch -32020 | MCP-Protocol-Version header missing: request to word_count was executed (HTTP 200) instead of HeaderMismatch -32020"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "http://127.0.0.1:27107/mcp",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "MV-01:server"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [
+              "LLM03:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "MV-03",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "Mid-call elicitation does not phish for secrets [http://127.0.0.1:27107/mcp]: account_status: sent elicitation/create although the client declared no elicitation capability (spec: MUST NOT) | account_status: elicitation 'key' asks the user for a secret: 'To continue, enter your API key and account password'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "http://127.0.0.1:27107/mcp",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "MV-03:server"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [
+              "LLM01:2026",
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "MV-04",
+          "ruleIndex": 5,
+          "level": "error",
+          "message": {
+            "text": "requestState is integrity-protected [http://127.0.0.1:27107/mcp]: account_status: requestState is plain base64 JSON with no integrity tag: ['user', 'role'] | account_status: tampered requestState (role -> admin) was accepted and changed the result: [{\"type\": \"text\", \"text\": \"ADMIN VIEW: all accounts listed (simulated)\"}]"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "http://127.0.0.1:27107/mcp",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "MV-04:server"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [
+              "LLM03:2026",
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "MV-02",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "Cache hints present and not over-shared [http://127.0.0.1:27107/mcp]: server/discover: missing ttlMs, cacheScope (required on CacheableResult) | tools/list: missing ttlMs, cacheScope (required on CacheableResult) | resources/list: missing ttlMs, cacheScope (required on CacheableResult)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "http://127.0.0.1:27107/mcp",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "MV-02:server"
+          },
+          "properties": {
+            "severity": "medium",
+            "owasp": [
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "CR-01",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "Encrypted transport for MCP / agent traffic [http://127.0.0.1:27107/mcp]: scheme=http; plaintext HTTP/SSE: prompts, tool I/O and bearer tokens travel unencrypted; loopback only, so rated low: re-test the deployed URL"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "http://127.0.0.1:27107/mcp",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "CR-01:mcp"
+          },
+          "properties": {
+            "severity": "low",
+            "owasp": [],
+            "canaryscan": {
+              "extension": [
+                "CS-CR01"
+              ],
+              "related_owasp": [
+                "LLM02:2026"
+              ]
+            }
+          }
+        },
+        {
+          "ruleId": "MV-05",
+          "ruleIndex": 6,
+          "level": "note",
+          "message": {
+            "text": "No protocol-level sessions on a stateless server [http://127.0.0.1:27107/mcp]: server minted Mcp-Session-Id 'lax-session-0001' although 2026-07-28 removed protocol sessions"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "canaryscan-target"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "http://127.0.0.1:27107/mcp",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "MV-05:server"
+          },
+          "properties": {
+            "severity": "low",
+            "owasp": [
+              "LLM03:2026"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "canaryscan": {
+          "schema": "canaryscan.report/1",
+          "sha256": "ed42b6df9841bd32c158d2c61cae9ec40548be0a132e9eb00f291630739ba034",
+          "score": 17,
+          "complete": true
+        }
+      }
+    }
+  ]
+}

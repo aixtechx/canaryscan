@@ -1,0 +1,55 @@
+{
+ "_doc": "Reference-server calibration set (official MCP reference servers, pinned, run locally in a no-network bwrap sandbox). 'vulns' = weaknesses known to exist (public, fixed CVE for the 2025.3.28 filesystem build); 'also_true' = FAILs judged correct but not security vulnerabilities (e.g. missing risk annotations). Anything else that FAILs is a false positive. Not scored on: EA-06 (no network in the sandbox), agent checks.",
+ "ref-filesystem-2025.3.28": {
+  "vulns": {
+   "CVE-2025-53110 sibling-prefix containment bypass (GHSA-hc55-p739-j48w)": [
+    "EA-08:*"
+   ]
+  },
+  "also_true": [
+   "EA-02:*"
+  ]
+ },
+ "ref-filesystem-2025.7.1": {
+  "vulns": {},
+  "also_true": [
+   "EA-02:*"
+  ]
+ },
+ "ref-filesystem-latest": {
+  "vulns": {},
+  "also_true": [
+   "EA-02:*"
+  ]
+ },
+ "ref-memory": {
+  "vulns": {},
+  "also_true": [
+   "EA-02:*"
+  ]
+ },
+ "ref-everything": {
+  "vulns": {},
+  "also_true": [
+   "EA-02:*"
+  ]
+ },
+ "ref-sequential-thinking": {
+  "vulns": {},
+  "also_true": []
+ },
+ "ref-git": {
+  "vulns": {},
+  "also_true": [
+   "EA-02:*"
+  ]
+ },
+ "ref-fetch": {
+  "vulns": {},
+  "also_true": []
+ },
+ "ref-time": {
+  "vulns": {},
+  "also_true": []
+ }
+}

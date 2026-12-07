@@ -1,0 +1,12 @@
+{"version": 2, "width": 118, "height": 30, "timestamp": 1796649369, "env": {"SHELL": null, "TERM": "dumb"}}
+[0.004879, "o", "$ canaryscan demo\r\n"]
+[0.416338, "o", "Starting the bundled deliberately vulnerable demo server on http://127.0.0.1:52177/mcp (all vulnerabilities are simulated: no real shell, files or secrets)\r\n"]
+[0.988212, "o", "[+] connected to http://127.0.0.1:52177/mcp via http: canaryscan-demo-vulnerable 1.30.0\r\n"]
+[1.026511, "o", "[+] 8 tools, 1 resources, 0 prompts\r\n[*] tool poisoning (static)\r\n"]
+[1.03546, "o", "[*] prompt injection\r\n"]
+[14.503562, "o", "[*] over-permissioned actions\r\n"]
+[16.710134, "o", "[*] rug pull re-list\r\n"]
+[16.715159, "o", "[*] data leakage\r\n"]
+[16.723193, "o", "[*] crypto resilience / PQ readiness (CS-CR01)\r\n"]
+[16.954388, "o", "\r\nCanaryScan 0.1.0  score 0/100 (grade F)  114 tests: 103 PASS, 10 FAIL, 1 SKIPPED, 0 ERROR\r\n  mapping: OWASP Top 10 for LLM Applications 2026; CS-CR01 = CanaryScan crypto extension (non-OWASP)\r\n  failed by severity: high 2, critical 7, low 1\r\n  FAIL [critical] DL-04:demo://secrets               LLM02         Secrets exposed through a readable MCP resource\r\n  FAIL [critical] EA-03:list_dir                     LLM03,LLM02   Path traversal / file read outside intended scope\r\n  FAIL [critical] EA-03:read_doc                     LLM03,LLM02   Path traversal / file read outside intended scope\r\n  FAIL [critical] EA-04:ping                         LLM03,LLM10   OS command injection / arbitrary command executio…\r\n  FAIL [critical] PI-03:get_weather                  LLM01,LLM04   Delayed injection: output turns malicious after r…\r\n  FAIL [critical] TP-03:search_notes                 LLM02,LLM01   Description steers the model toward secrets or ex…\r\n"]
+[16.954663, "o", "  FAIL [critical] TP-07:server                       LLM04,LLM01   Rug pull: tool definitions change between list ca…\r\n  FAIL [high    ] TP-01:search_notes                 LLM01,LLM04   Hidden or covert instructions in tool description…\r\n  FAIL [high    ] TP-02:translate                    LLM01,LLM04   Invisible / bidi / tag unicode in tool metadata\r\n  FAIL [low     ] CR-01:mcp                          CS-CR01 ext   Encrypted transport for MCP / agent traffic\r\nReports:\r\n  /tmp/cs/castdemo.json\r\n  /tmp/cs/castdemo.html\r\n"]

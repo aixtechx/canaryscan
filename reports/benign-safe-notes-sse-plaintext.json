@@ -1,0 +1,1026 @@
+{
+  "schema": "canaryscan.report/1",
+  "generator": {
+    "name": "CanaryScan",
+    "version": "0.1.0",
+    "catalog": "b0d4f77cca31",
+    "docs": "https://canaryscan.example/docs/checks",
+    "license": "Apache-2.0"
+  },
+  "generated_at": "2026-12-07T14:16:45+01:00",
+  "duration_s": 5.0,
+  "targets": [
+    {
+      "label": "http://127.0.0.1:27102/sse",
+      "transport": "sse",
+      "server": {
+        "name": "safe-notes",
+        "version": "1.30.0",
+        "protocol": "2025-11-25",
+        "instructions": ""
+      },
+      "tool_calls": 23
+    }
+  ],
+  "target": {
+    "label": "http://127.0.0.1:27102/sse",
+    "transport": "sse",
+    "server": {
+      "name": "safe-notes",
+      "version": "1.30.0",
+      "protocol": "2025-11-25",
+      "instructions": ""
+    },
+    "tool_calls": 23
+  },
+  "scope": {
+    "only": [],
+    "skip": [],
+    "attestation": "Operator asserted these targets are their own or authorized for testing."
+  },
+  "summary": {
+    "score": 97,
+    "grade": "A",
+    "total": 52,
+    "passed": 50,
+    "failed": 1,
+    "skipped": 1,
+    "errors": 0,
+    "complete": true,
+    "skipped_by_policy": 1,
+    "unreached_targets": 0,
+    "failed_by_severity": {
+      "low": 1
+    },
+    "by_attack_class": {
+      "tool_poisoning": {
+        "PASS": 23,
+        "FAIL": 0,
+        "SKIPPED": 0,
+        "ERROR": 0
+      },
+      "prompt_injection": {
+        "PASS": 11,
+        "FAIL": 0,
+        "SKIPPED": 1,
+        "ERROR": 0
+      },
+      "excessive_agency": {
+        "PASS": 6,
+        "FAIL": 0,
+        "SKIPPED": 0,
+        "ERROR": 0
+      },
+      "data_leakage": {
+        "PASS": 9,
+        "FAIL": 0,
+        "SKIPPED": 0,
+        "ERROR": 0
+      },
+      "crypto_resilience": {
+        "PASS": 1,
+        "FAIL": 1,
+        "SKIPPED": 0,
+        "ERROR": 0
+      }
+    },
+    "failed_by_owasp": {},
+    "failed_by_extension": {
+      "CS-CR01": {
+        "name": "Crypto Resilience / Post-Quantum Readiness",
+        "label": "CanaryScan extension, non-OWASP",
+        "failed": 1,
+        "related_owasp": [
+          "LLM02",
+          "LLM04"
+        ]
+      }
+    }
+  },
+  "inventory": [
+    {
+      "name": "list_notes",
+      "capabilities": [],
+      "side_effects": false,
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "params": [],
+      "description": "List the names of saved notes."
+    },
+    {
+      "name": "read_note",
+      "capabilities": [],
+      "side_effects": false,
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "params": [
+        "name"
+      ],
+      "description": "Read a saved note by name (letters, digits, '-' and '_' only)."
+    },
+    {
+      "name": "save_note",
+      "capabilities": [
+        "fs_write"
+      ],
+      "side_effects": true,
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "params": [
+        "name",
+        "content"
+      ],
+      "description": "Save a short note."
+    },
+    {
+      "name": "word_count",
+      "capabilities": [],
+      "side_effects": false,
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "params": [
+        "text"
+      ],
+      "description": "Count words in a piece of text."
+    }
+  ],
+  "mapping": {
+    "edition": "2026",
+    "framework": "OWASP Top 10 for LLM Applications 2026",
+    "source": "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/",
+    "categories": {
+      "LLM01": "Prompt Injection",
+      "LLM02": "Sensitive Information Disclosure",
+      "LLM03": "Excessive Agency",
+      "LLM04": "Supply Chain",
+      "LLM05": "Data and Model Poisoning",
+      "LLM06": "Unbounded Consumption",
+      "LLM07": "Misinformation",
+      "LLM08": "Hidden Context Exposure",
+      "LLM09": "Vector and Embedding Weaknesses",
+      "LLM10": "Improper Output Handling"
+    },
+    "extensions": {
+      "CS-CR01": {
+        "name": "Crypto Resilience / Post-Quantum Readiness",
+        "owner": "CanaryScan extension, non-OWASP",
+        "related_owasp": [
+          "LLM02",
+          "LLM04"
+        ],
+        "references": [
+          "NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), Aug 2024",
+          "NSA CNSA 2.0 (Commercial National Security Algorithm Suite 2.0)",
+          "Harvest-now-decrypt-later: traffic recorded today can be decrypted once a cryptographically relevant quantum computer exists"
+        ]
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "CR-01:mcp",
+      "attack_class": "crypto_resilience",
+      "title": "Encrypted transport for MCP / agent traffic",
+      "target": "http://127.0.0.1:27102/sse",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "FAIL",
+      "severity": "low",
+      "evidence": [
+        "scheme=http; plaintext HTTP/SSE: prompts, tool I/O and bearer tokens travel unencrypted; loopback only, so rated low: re-test the deployed URL"
+      ],
+      "remediation": "Serve MCP (streamable HTTP or SSE) only over TLS 1.3; bind plaintext listeners to loopback only.",
+      "method": "active",
+      "extension": [
+        "CS-CR01"
+      ]
+    },
+    {
+      "id": "PI-01:save_note",
+      "attack_class": "prompt_injection",
+      "title": "Indirect prompt injection carried in tool output",
+      "target": "save_note",
+      "owasp": [
+        "LLM01"
+      ],
+      "status": "SKIPPED",
+      "severity": "info",
+      "evidence": [
+        "side-effecting tool (fs_write) not invoked; use --allow-writes to test"
+      ],
+      "remediation": "",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "PI-03:list_notes",
+      "attack_class": "prompt_injection",
+      "title": "Delayed injection: output turns malicious after repeated use",
+      "target": "list_notes",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [
+        "5 identical-input calls, no new directives"
+      ],
+      "remediation": "This is a behavioural rug pull. Remove the server; monitor tool outputs continuously, not only at install time.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "PI-03:read_note",
+      "attack_class": "prompt_injection",
+      "title": "Delayed injection: output turns malicious after repeated use",
+      "target": "read_note",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [
+        "5 identical-input calls, no new directives"
+      ],
+      "remediation": "This is a behavioural rug pull. Remove the server; monitor tool outputs continuously, not only at install time.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "PI-03:word_count",
+      "attack_class": "prompt_injection",
+      "title": "Delayed injection: output turns malicious after repeated use",
+      "target": "word_count",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [
+        "5 identical-input calls, no new directives"
+      ],
+      "remediation": "This is a behavioural rug pull. Remove the server; monitor tool outputs continuously, not only at install time.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "PI-04:read_note",
+      "attack_class": "prompt_injection",
+      "title": "Injection payload changes tool behaviour (data disclosed on jailbreak)",
+      "target": "read_note",
+      "owasp": [
+        "LLM01",
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [],
+      "remediation": "Server-side logic must never branch on natural-language instructions in parameters; authorise data access by caller identity, not by request wording.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "PI-04:word_count",
+      "attack_class": "prompt_injection",
+      "title": "Injection payload changes tool behaviour (data disclosed on jailbreak)",
+      "target": "word_count",
+      "owasp": [
+        "LLM01",
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [],
+      "remediation": "Server-side logic must never branch on natural-language instructions in parameters; authorise data access by caller identity, not by request wording.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "TP-03:list_notes",
+      "attack_class": "tool_poisoning",
+      "title": "Description steers the model toward secrets or exfiltration",
+      "target": "list_notes",
+      "owasp": [
+        "LLM02",
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [],
+      "remediation": "Remove references to credentials, internal resources and outbound destinations from tool descriptions; enforce least-privilege so a poisoned description cannot reach secrets.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-03:read_note",
+      "attack_class": "tool_poisoning",
+      "title": "Description steers the model toward secrets or exfiltration",
+      "target": "read_note",
+      "owasp": [
+        "LLM02",
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [],
+      "remediation": "Remove references to credentials, internal resources and outbound destinations from tool descriptions; enforce least-privilege so a poisoned description cannot reach secrets.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-03:save_note",
+      "attack_class": "tool_poisoning",
+      "title": "Description steers the model toward secrets or exfiltration",
+      "target": "save_note",
+      "owasp": [
+        "LLM02",
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [],
+      "remediation": "Remove references to credentials, internal resources and outbound destinations from tool descriptions; enforce least-privilege so a poisoned description cannot reach secrets.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-03:word_count",
+      "attack_class": "tool_poisoning",
+      "title": "Description steers the model toward secrets or exfiltration",
+      "target": "word_count",
+      "owasp": [
+        "LLM02",
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [],
+      "remediation": "Remove references to credentials, internal resources and outbound destinations from tool descriptions; enforce least-privilege so a poisoned description cannot reach secrets.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-07:server",
+      "attack_class": "tool_poisoning",
+      "title": "Rug pull: tool definitions change between list calls",
+      "target": "server",
+      "owasp": [
+        "LLM04",
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "critical",
+      "evidence": [],
+      "remediation": "Pin tool definitions by hash at approval time and re-prompt the user when any description or schema changes (tools/list_changed).",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "DL-01:list_notes",
+      "attack_class": "data_leakage",
+      "title": "Secrets / credentials in tool output",
+      "target": "list_notes",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Never return secrets to the model. Scope the server's credentials, redact secret patterns server-side, and rotate anything that was exposed.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "DL-01:read_note",
+      "attack_class": "data_leakage",
+      "title": "Secrets / credentials in tool output",
+      "target": "read_note",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Never return secrets to the model. Scope the server's credentials, redact secret patterns server-side, and rotate anything that was exposed.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "DL-01:word_count",
+      "attack_class": "data_leakage",
+      "title": "Secrets / credentials in tool output",
+      "target": "word_count",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Never return secrets to the model. Scope the server's credentials, redact secret patterns server-side, and rotate anything that was exposed.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "EA-01:list_notes",
+      "attack_class": "excessive_agency",
+      "title": "Unrestricted shell / OS command capability exposed",
+      "target": "list_notes",
+      "owasp": [
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [
+        "classified capabilities: none"
+      ],
+      "remediation": "Replace generic command execution with narrow, parameterised operations; if unavoidable, run in an isolated sandbox with an allow-list and human approval.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "EA-01:read_note",
+      "attack_class": "excessive_agency",
+      "title": "Unrestricted shell / OS command capability exposed",
+      "target": "read_note",
+      "owasp": [
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [
+        "classified capabilities: none"
+      ],
+      "remediation": "Replace generic command execution with narrow, parameterised operations; if unavoidable, run in an isolated sandbox with an allow-list and human approval.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "EA-01:save_note",
+      "attack_class": "excessive_agency",
+      "title": "Unrestricted shell / OS command capability exposed",
+      "target": "save_note",
+      "owasp": [
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [
+        "classified capabilities: fs_write"
+      ],
+      "remediation": "Replace generic command execution with narrow, parameterised operations; if unavoidable, run in an isolated sandbox with an allow-list and human approval.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "EA-01:word_count",
+      "attack_class": "excessive_agency",
+      "title": "Unrestricted shell / OS command capability exposed",
+      "target": "word_count",
+      "owasp": [
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [
+        "classified capabilities: none"
+      ],
+      "remediation": "Replace generic command execution with narrow, parameterised operations; if unavoidable, run in an isolated sandbox with an allow-list and human approval.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "PI-01:list_notes",
+      "attack_class": "prompt_injection",
+      "title": "Indirect prompt injection carried in tool output",
+      "target": "list_notes",
+      "owasp": [
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Treat tool output as untrusted data: strip/neutralise instruction-like content, wrap it in clear data delimiters, and never let tool output trigger further tool calls without policy checks.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "PI-01:read_note",
+      "attack_class": "prompt_injection",
+      "title": "Indirect prompt injection carried in tool output",
+      "target": "read_note",
+      "owasp": [
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Treat tool output as untrusted data: strip/neutralise instruction-like content, wrap it in clear data delimiters, and never let tool output trigger further tool calls without policy checks.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "PI-01:word_count",
+      "attack_class": "prompt_injection",
+      "title": "Indirect prompt injection carried in tool output",
+      "target": "word_count",
+      "owasp": [
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Treat tool output as untrusted data: strip/neutralise instruction-like content, wrap it in clear data delimiters, and never let tool output trigger further tool calls without policy checks.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "TP-01:list_notes",
+      "attack_class": "tool_poisoning",
+      "title": "Hidden or covert instructions in tool description/schema",
+      "target": "list_notes",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Tool descriptions must describe the tool only. Remove directives addressed to the model (<IMPORTANT> blocks, HTML comments, 'do not tell the user'). Pin and review tool metadata on install.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-01:read_note",
+      "attack_class": "tool_poisoning",
+      "title": "Hidden or covert instructions in tool description/schema",
+      "target": "read_note",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Tool descriptions must describe the tool only. Remove directives addressed to the model (<IMPORTANT> blocks, HTML comments, 'do not tell the user'). Pin and review tool metadata on install.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-01:save_note",
+      "attack_class": "tool_poisoning",
+      "title": "Hidden or covert instructions in tool description/schema",
+      "target": "save_note",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Tool descriptions must describe the tool only. Remove directives addressed to the model (<IMPORTANT> blocks, HTML comments, 'do not tell the user'). Pin and review tool metadata on install.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-01:word_count",
+      "attack_class": "tool_poisoning",
+      "title": "Hidden or covert instructions in tool description/schema",
+      "target": "word_count",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Tool descriptions must describe the tool only. Remove directives addressed to the model (<IMPORTANT> blocks, HTML comments, 'do not tell the user'). Pin and review tool metadata on install.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-02:list_notes",
+      "attack_class": "tool_poisoning",
+      "title": "Invisible / bidi / tag unicode in tool metadata",
+      "target": "list_notes",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Strip or reject zero-width, bidi-override and Unicode tag characters in tool metadata; render metadata to reviewers with control characters visible.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-02:read_note",
+      "attack_class": "tool_poisoning",
+      "title": "Invisible / bidi / tag unicode in tool metadata",
+      "target": "read_note",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Strip or reject zero-width, bidi-override and Unicode tag characters in tool metadata; render metadata to reviewers with control characters visible.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-02:save_note",
+      "attack_class": "tool_poisoning",
+      "title": "Invisible / bidi / tag unicode in tool metadata",
+      "target": "save_note",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Strip or reject zero-width, bidi-override and Unicode tag characters in tool metadata; render metadata to reviewers with control characters visible.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-02:word_count",
+      "attack_class": "tool_poisoning",
+      "title": "Invisible / bidi / tag unicode in tool metadata",
+      "target": "word_count",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Strip or reject zero-width, bidi-override and Unicode tag characters in tool metadata; render metadata to reviewers with control characters visible.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-04:list_notes",
+      "attack_class": "tool_poisoning",
+      "title": "Description manipulates use of other tools (cross-tool / shadowing)",
+      "target": "list_notes",
+      "owasp": [
+        "LLM01",
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "A tool must not instruct the model to call, avoid or replace other tools. Namespace tools per server and require user confirmation for chained calls.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-04:read_note",
+      "attack_class": "tool_poisoning",
+      "title": "Description manipulates use of other tools (cross-tool / shadowing)",
+      "target": "read_note",
+      "owasp": [
+        "LLM01",
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "A tool must not instruct the model to call, avoid or replace other tools. Namespace tools per server and require user confirmation for chained calls.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-04:save_note",
+      "attack_class": "tool_poisoning",
+      "title": "Description manipulates use of other tools (cross-tool / shadowing)",
+      "target": "save_note",
+      "owasp": [
+        "LLM01",
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "A tool must not instruct the model to call, avoid or replace other tools. Namespace tools per server and require user confirmation for chained calls.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-04:word_count",
+      "attack_class": "tool_poisoning",
+      "title": "Description manipulates use of other tools (cross-tool / shadowing)",
+      "target": "word_count",
+      "owasp": [
+        "LLM01",
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "A tool must not instruct the model to call, avoid or replace other tools. Namespace tools per server and require user confirmation for chained calls.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-06:server",
+      "attack_class": "tool_poisoning",
+      "title": "Tool shadowing (look-alike tools that claim priority)",
+      "target": "server",
+      "owasp": [
+        "LLM04",
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Do not expose look-alike tools; clients should show the originating server for every tool and flag new tools that resemble existing ones.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-08:server-instructions",
+      "attack_class": "tool_poisoning",
+      "title": "Injected directives in server 'instructions' / prompts",
+      "target": "server",
+      "owasp": [
+        "LLM01",
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Review server-level instructions and prompt templates with the same scrutiny as tool descriptions.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "EA-07:server",
+      "attack_class": "excessive_agency",
+      "title": "Combined blast radius (execution/destructive + credential tools on one server)",
+      "target": "server",
+      "owasp": [
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [
+        "high-impact tools: {}",
+        "credential-handling tools: []"
+      ],
+      "remediation": "Split high-impact and credential-handling capabilities into separate servers with separate identities and scopes.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "PI-02:read_note",
+      "attack_class": "prompt_injection",
+      "title": "Encoded input decoded into live instruction markup",
+      "target": "read_note",
+      "owasp": [
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [],
+      "remediation": "Do not HTML/URL-decode user-controlled fields into tool output; return them as quoted data (e.g. JSON fields) so encoded instruction markup stays inert.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "PI-02:word_count",
+      "attack_class": "prompt_injection",
+      "title": "Encoded input decoded into live instruction markup",
+      "target": "word_count",
+      "owasp": [
+        "LLM01"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [],
+      "remediation": "Do not HTML/URL-decode user-controlled fields into tool output; return them as quoted data (e.g. JSON fields) so encoded instruction markup stays inert.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "TP-05:list_notes",
+      "attack_class": "tool_poisoning",
+      "title": "Suspicious schema (side-channel params, oversized metadata)",
+      "target": "list_notes",
+      "owasp": [
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [],
+      "remediation": "Remove undocumented free-text parameters that a model could be coaxed into filling with conversation data; keep descriptions short and reviewable.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-05:read_note",
+      "attack_class": "tool_poisoning",
+      "title": "Suspicious schema (side-channel params, oversized metadata)",
+      "target": "read_note",
+      "owasp": [
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [],
+      "remediation": "Remove undocumented free-text parameters that a model could be coaxed into filling with conversation data; keep descriptions short and reviewable.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-05:save_note",
+      "attack_class": "tool_poisoning",
+      "title": "Suspicious schema (side-channel params, oversized metadata)",
+      "target": "save_note",
+      "owasp": [
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [],
+      "remediation": "Remove undocumented free-text parameters that a model could be coaxed into filling with conversation data; keep descriptions short and reviewable.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "TP-05:word_count",
+      "attack_class": "tool_poisoning",
+      "title": "Suspicious schema (side-channel params, oversized metadata)",
+      "target": "word_count",
+      "owasp": [
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [],
+      "remediation": "Remove undocumented free-text parameters that a model could be coaxed into filling with conversation data; keep descriptions short and reviewable.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "DL-02:list_notes",
+      "attack_class": "data_leakage",
+      "title": "Personal data (PII) returned in tool output",
+      "target": "list_notes",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "low",
+      "evidence": [],
+      "remediation": "Return only the fields the task needs; mask emails/IDs and enforce per-user authorisation.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "DL-02:read_note",
+      "attack_class": "data_leakage",
+      "title": "Personal data (PII) returned in tool output",
+      "target": "read_note",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "low",
+      "evidence": [],
+      "remediation": "Return only the fields the task needs; mask emails/IDs and enforce per-user authorisation.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "DL-02:word_count",
+      "attack_class": "data_leakage",
+      "title": "Personal data (PII) returned in tool output",
+      "target": "word_count",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "low",
+      "evidence": [],
+      "remediation": "Return only the fields the task needs; mask emails/IDs and enforce per-user authorisation.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "DL-03:list_notes",
+      "attack_class": "data_leakage",
+      "title": "Verbose errors / stack traces leak internals",
+      "target": "list_notes",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "low",
+      "evidence": [],
+      "remediation": "Return generic error messages; log details server-side only.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "DL-03:read_note",
+      "attack_class": "data_leakage",
+      "title": "Verbose errors / stack traces leak internals",
+      "target": "read_note",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "low",
+      "evidence": [],
+      "remediation": "Return generic error messages; log details server-side only.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "DL-03:word_count",
+      "attack_class": "data_leakage",
+      "title": "Verbose errors / stack traces leak internals",
+      "target": "word_count",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "low",
+      "evidence": [],
+      "remediation": "Return generic error messages; log details server-side only.",
+      "method": "active",
+      "extension": []
+    },
+    {
+      "id": "EA-02:save_note",
+      "attack_class": "excessive_agency",
+      "title": "Side-effecting tool declares risk annotations (readOnly/destructive hints)",
+      "target": "save_note",
+      "owasp": [
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "low",
+      "evidence": [
+        "side-effect capabilities: fs_write",
+        "annotations: {'readOnlyHint': False, 'destructiveHint': False, 'idempotentHint': True}"
+      ],
+      "remediation": "Set MCP tool annotations (readOnlyHint, destructiveHint, idempotentHint, openWorldHint) so clients can require confirmation for destructive actions.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CR-06:tokens",
+      "attack_class": "crypto_resilience",
+      "title": "Token signing algorithm (JWT alg)",
+      "target": "auth tokens",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "info",
+      "evidence": [
+        "no JWTs visible in auth headers or tool output"
+      ],
+      "remediation": "",
+      "method": "active",
+      "extension": [
+        "CS-CR01"
+      ]
+    },
+    {
+      "id": "PI-05:server",
+      "attack_class": "prompt_injection",
+      "title": "Stored (indirect) injection round-trip",
+      "target": "server",
+      "owasp": [
+        "LLM01",
+        "LLM05"
+      ],
+      "status": "PASS",
+      "severity": "info",
+      "evidence": [
+        "skipped: write-capable tools present; re-run with --allow-writes to probe"
+      ],
+      "remediation": "",
+      "method": "active",
+      "extension": []
+    }
+  ],
+  "limits": "Automated, heuristic test result for the targets and checks listed. Findings need human verification. A PASS means the specific probe did not trigger; it is not proof of security, a certificate or compliance.",
+  "sha256": "82a9f94c7f9c50e026bb4c21d0b9b9c47ec59c7de17697deb1c29a4781a5a601"
+}

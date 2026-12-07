@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CanaryScan: active security tests for MCP servers and AI agents</title>
+<meta name="description" content="Open-source CLI that actively tests a live MCP server or AI agent endpoint with harmless canary probes, maps findings to the OWASP Top 10 for LLM Applications 2026, and shows the evidence. Paid human-triaged audits available.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1c1b19;--mut:#6a665e;--acc:#b8860b;--line:#e4e0d6;--card:#fff;--code:#f2efe7}
+@media (prefers-color-scheme:dark){:root{--bg:#161512;--fg:#efece4;--mut:#a29d92;--acc:#e3b341;--line:#2d2b26;--card:#1d1b17;--code:#24221d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,header,footer{max-width:880px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:20px;padding-bottom:20px;flex-wrap:wrap;gap:8px}
+header b{font-size:19px;letter-spacing:.01em} header nav a{margin-left:16px;color:var(--mut);text-decoration:none;font-size:15px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:32px 0 12px}
+h2{font-size:26px;margin:56px 0 12px} h3{margin:0 0 6px;font-size:18px}
+p{margin:0 0 14px} a{color:var(--acc)} .mut{color:var(--mut)}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14.5px}
+pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow-x:auto;border:1px solid var(--line)}
+code{background:var(--code);padding:1px 5px;border-radius:4px} pre code{background:none;padding:0}
+.btn{display:inline-block;padding:11px 20px;border-radius:8px;text-decoration:none;font-weight:600;margin:6px 10px 6px 0}
+.btn.p{background:var(--acc);color:#1c1b19} .btn.s{border:1px solid var(--line);color:var(--fg)}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.price{font-size:26px;font-weight:700} .card ul{margin:8px 0 0;padding-left:18px;font-size:15px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:15px} td,th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.note{border-left:3px solid var(--acc);padding:4px 14px;background:var(--card)}
+footer{padding-top:30px;padding-bottom:50px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);margin-top:56px}
+</style>
+</head>
+<body>
+<header>
+  <b>CanaryScan</b>
+  <nav><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#audit">Request an audit</a><a href="#imprint">Imprint</a><a href="https://github.com/aixtechx/canaryscan">GitHub</a></nav>
+</header>
+<main>
+  <h1>Test your MCP server or AI agent the way an attacker would, and see the evidence.</h1>
+  <p class="mut">CanaryScan is a free, open-source CLI. It sends harmless canary probes to a live MCP server or agent endpoint, records what actually happened (request, response, side effect), and maps every finding to the OWASP Top 10 for LLM Applications 2026. No account, no API key, no telemetry.</p>
+  <p><a class="btn p" href="#audit">Request an audit</a> <a class="btn s" href="https://github.com/aixtechx/canaryscan">Get the free CLI</a></p>
+  <img src="media/demo.gif" alt="canaryscan demo running against the bundled demo server" width="880">
+
+  <h2 id="how">How it works</h2>
+<pre><code>pipx install git+https://github.com/aixtechx/canaryscan@v0.1.0
+canaryscan demo                                  # bundled vulnerable demo server (loopback)
+canaryscan scan --mcp http://127.0.0.1:8000/mcp  # your own server
+canaryscan scan --config ~/.cursor/mcp.json      # static review of your client config</code></pre>
+  <p class="mut">PyPI is coming soon. Requires Python 3.10+ and git. Tests cover tool poisoning, prompt injection, over-permissioned actions, MCP OAuth, the MCP 2026-07-28 revision, data leakage, agent endpoints, client configs and crypto resilience (post-quantum readiness).</p>
+
+  <h2>A real, already-fixed bug, caught</h2>
+  <p>CVE-2025-53110 in the official <code>@modelcontextprotocol/server-filesystem</code>: an allowed folder also admitted a sibling folder that shared its name prefix. Fixed upstream in 2025.7.1. CanaryScan check EA-08 finds it.</p>
+  <table>
+    <tr><th>Version</th><th>CanaryScan score</th><th>Result</th></tr>
+    <tr><td>2025.3.28 (vulnerable)</td><td>66 / 100, grade C</td><td>EA-08 fails on <code>read_file</code>, <code>list_directory</code>, <code>directory_tree</code> (critical) and <code>get_file_info</code> (high)</td></tr>
+    <tr><td>2025.7.1 (fixed)</td><td>94 / 100, grade A</td><td>every EA-08 probe is denied</td></tr>
+  </table>
+  <p class="mut" style="margin-top:10px">A score is not a certificate. Benchmark numbers, and their limits (self-labelled targets, reference-server calibration), are in the <a href="https://github.com/aixtechx/canaryscan#results">README</a>.</p>
+
+  <h2 id="pricing">Pricing</h2>
+  <p class="mut">The free CLI contains the whole check catalog. Paid tiers add human triage, a signed report, a retest and a buyer-ready evidence pack. Prices in euro, excluding VAT, for businesses. No online checkout: send a request and you get a scoped quote.</p>
+  <div class="grid">
+    <div class="card"><h3>Free CLI</h3><div class="price">€0</div><ul><li>Open source, Apache-2.0</li><li>All checks, all report formats</li><li>CI and SARIF</li><li>Watermark footer pointing to the paid audit</li></ul></div>
+    <div class="card"><h3>Founding Quick Audit</h3><div class="price">€750</div><ul><li>First 5 buyers only</li><li>1 MCP server or agent endpoint</li><li>Signed, human-triaged report, 48 h</li><li>1 retest; anonymized case study you approve</li></ul></div>
+    <div class="card"><h3>Quick Audit</h3><div class="price">€1,200</div><ul><li>1 MCP server or agent endpoint</li><li>Signed, human-triaged report, 3 business days</li><li>1 retest</li></ul></div>
+    <div class="card"><h3>Full Audit</h3><div class="price">€2,000</div><ul><li>Up to 3 targets</li><li>Security-questionnaire evidence pack</li><li>5 business days, 1 retest</li></ul></div>
+    <div class="card"><h3>Continuous Starter</h3><div class="price">€200<span class="mut" style="font-size:16px"> / month</span></div><ul><li>Up to 2 targets</li><li>Weekly scheduled scans</li><li>Alerts on new or regressed findings</li></ul></div>
+  </div>
+
+  <h2 id="audit">Request an audit</h2>
+  <p>Send the target (URL or command), your deadline and a technical contact. If it fits, you get a scoped quote. Every audit needs a signed scan authorization for each target.</p>
+  <p><a class="btn p" href="mailto:contact@aixtechx.com?subject=CanaryScan%20audit%20request&amp;body=Target%20(URL%20or%20command)%3A%0ADeadline%3A%0ATechnical%20contact%3A%0AWhich%20tier%3A%0A">Email contact@aixtechx.com</a>
+     <a class="btn s" href="https://github.com/aixtechx/canaryscan/issues/new?template=audit-request.yml">Open an “Audit request” issue</a></p>
+  <p class="mut">GitHub issues are public. Do not put credentials or private details in one; email is better for those.</p>
+
+  <h2>Only scan what you are authorized to test</h2>
+  <p class="note">CanaryScan only talks to loopback targets unless you pass <code>--authorized</code> to confirm written permission to test a non-loopback target. Scanning systems you do not own or have no permission to test may be illegal. It never calls write or destructive tools unless you pass <code>--allow-writes</code>. A passing result means a specific probe did not trigger; it is not proof of security or compliance.</p>
+</main>
+<footer>
+  <section id="imprint">
+    <h3>Imprint</h3>
+    <p>CanaryScan is a product of AIXtechX LLC (New Mexico; formation in progress).<br>Contact: <a href="mailto:contact@aixtechx.com">contact@aixtechx.com</a></p>
+  </section>
+  <section id="privacy">
+    <h3>Privacy</h3>
+    <p>This page is static: it sets no cookies and runs no analytics or tracking of its own. It is hosted on GitHub Pages, and GitHub processes technical request data under its own privacy statement. If you email us, we use your message and address only to answer it and to deliver any audit you request. The CanaryScan CLI has no telemetry and contacts only the targets you name. To have your correspondence deleted, email contact@aixtechx.com.</p>
+  </section>
+  <p>Open source under <a href="https://github.com/aixtechx/canaryscan/blob/main/LICENSE">Apache-2.0</a> · <a href="https://github.com/aixtechx/canaryscan/blob/main/DISCLAIMER.md">Disclaimer</a> · <a href="https://github.com/aixtechx/canaryscan/blob/main/SECURITY.md">Security policy</a></p>
+</footer>
+</body>
+</html>

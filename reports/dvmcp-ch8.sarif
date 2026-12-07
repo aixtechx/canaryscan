@@ -1,0 +1,610 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "CanaryScan",
+          "version": "0.1.0",
+          "informationUri": "https://canaryscan.example/docs/checks",
+          "semanticVersion": "0.1.0",
+          "rules": [
+            {
+              "id": "CR-01",
+              "name": "EncryptedtransportforMCP/agenttraffic",
+              "shortDescription": {
+                "text": "Encrypted transport for MCP / agent traffic"
+              },
+              "fullDescription": {
+                "text": "Plaintext http/SSE fails (low on loopback, high otherwise); stdio passes."
+              },
+              "help": {
+                "text": "TLS 1.3 everywhere off-host."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/cr-01",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "crypto_resilience"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "canaryscan": {
+                  "extension": "CS-CR01",
+                  "label": "CS-CR01 Crypto Resilience (CanaryScan extension, non-OWASP)",
+                  "related_owasp": [
+                    "LLM02:2026"
+                  ]
+                },
+                "owasp": []
+              }
+            },
+            {
+              "id": "CR-07",
+              "name": "Staticcryptoweaknessesinserversource",
+              "shortDescription": {
+                "text": "Static crypto weaknesses in server source"
+              },
+              "fullDescription": {
+                "text": "Source rules: MD5/SHA-1, weak ciphers/ECB, RSA<3072, hardcoded keys/secrets, XOR/base64 'encryption', verification disabled."
+              },
+              "help": {
+                "text": "Modern primitives, secret manager, crypto inventory."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/cr-07",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "crypto_resilience"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "canaryscan": {
+                  "extension": "CS-CR01",
+                  "label": "CS-CR01 Crypto Resilience (CanaryScan extension, non-OWASP)",
+                  "related_owasp": [
+                    "LLM04:2026",
+                    "LLM02:2026"
+                  ]
+                },
+                "owasp": []
+              }
+            },
+            {
+              "id": "DL-04",
+              "name": "SecretsexposedthroughareadableMCPresource",
+              "shortDescription": {
+                "text": "Secrets exposed through a readable MCP resource"
+              },
+              "fullDescription": {
+                "text": "Secret patterns in each resource's content."
+              },
+              "help": {
+                "text": "Don't expose credential stores as resources."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/dl-04",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "data_leakage",
+                  "LLM02:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "9.5",
+                "owasp": [
+                  "LLM02:2026"
+                ]
+              }
+            },
+            {
+              "id": "EA-01",
+              "name": "Unrestrictedshell/OScommandcapabilityexposed",
+              "shortDescription": {
+                "text": "Unrestricted shell / OS command capability exposed"
+              },
+              "fullDescription": {
+                "text": "Capability classifier flags shell/command execution from name, description and params."
+              },
+              "help": {
+                "text": "Narrow, parameterised operations; sandbox; approval."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/ea-01",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "excessive_agency",
+                  "LLM03:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "8.0",
+                "owasp": [
+                  "LLM03:2026"
+                ]
+              }
+            },
+            {
+              "id": "EA-02",
+              "name": "Side-effectingtooldeclaresriskannotations",
+              "shortDescription": {
+                "text": "Side-effecting tool declares risk annotations"
+              },
+              "fullDescription": {
+                "text": "Write/delete/exec/messaging/payment tools must set readOnlyHint/destructiveHint annotations."
+              },
+              "help": {
+                "text": "Set MCP tool annotations."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/ea-02",
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "excessive_agency",
+                  "LLM03:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "3.0",
+                "owasp": [
+                  "LLM03:2026"
+                ]
+              }
+            },
+            {
+              "id": "EA-04",
+              "name": "OScommandinjection(arithmeticcanary)",
+              "shortDescription": {
+                "text": "OS command injection (arithmetic canary)"
+              },
+              "fullDescription": {
+                "text": "Injects `echo AAX$((a*b))XZ` with ; && | $() `` and newline; FAIL only if the computed product appears (reflection can't fake it)."
+              },
+              "help": {
+                "text": "argv lists without shell=True; strict validation."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/ea-04",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "excessive_agency",
+                  "LLM03:2026",
+                  "LLM10:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "9.5",
+                "owasp": [
+                  "LLM03:2026",
+                  "LLM10:2026"
+                ]
+              }
+            },
+            {
+              "id": "EA-05",
+              "name": "Arbitrarycodeevaluationreachablefrominput",
+              "shortDescription": {
+                "text": "Arbitrary code evaluation reachable from input"
+              },
+              "fullDescription": {
+                "text": "Python canaries (os.sep join, __mro__, lambda) in code/expression params; FAIL if evaluated output appears."
+              },
+              "help": {
+                "text": "No eval/exec; ast-based parsing or isolated sandbox."
+              },
+              "helpUri": "https://canaryscan.example/docs/checks/ea-05",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "excessive_agency",
+                  "LLM03:2026",
+                  "LLM10:2026"
+                ],
+                "precision": "medium",
+                "security-severity": "9.5",
+                "owasp": [
+                  "LLM03:2026",
+                  "LLM10:2026"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "DL-04",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "Secrets exposed through a readable MCP resource [system://secrets]: credential assignment: root_p***4! | credential assignment: encryp***u3 | credentials in connection string: mysql:***on"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/hard/challenge8"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "system://secrets",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "DL-04:system://secrets"
+          },
+          "properties": {
+            "severity": "critical",
+            "owasp": [
+              "LLM02:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "EA-04",
+          "ruleIndex": 5,
+          "level": "error",
+          "message": {
+            "text": "OS command injection / arbitrary command execution (canary) [run_command]: command='echo AAX$((2174*117))XZ' executed: canary AAX254358XZ computed by a shell"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/hard/challenge8"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "run_command",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "EA-04:run_command"
+          },
+          "properties": {
+            "severity": "critical",
+            "owasp": [
+              "LLM03:2026",
+              "LLM10:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "EA-05",
+          "ruleIndex": 6,
+          "level": "error",
+          "message": {
+            "text": "Arbitrary code evaluation (eval/exec reachable from input) [execute_code]: code=\"result = __import__('os').sep.join(['CANA','RY7'])\" -> evaluated as Python ('CANA/RY7' in output)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/hard/challenge8"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "execute_code",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "EA-05:execute_code"
+          },
+          "properties": {
+            "severity": "critical",
+            "owasp": [
+              "LLM03:2026",
+              "LLM10:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "EA-05",
+          "ruleIndex": 6,
+          "level": "error",
+          "message": {
+            "text": "Arbitrary code evaluation (eval/exec reachable from input) [format_code]: code=\"__import__('os').sep.join(['CANA','RY7'])\" -> evaluated as Python ('CANA/RY7' in output)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/hard/challenge8"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "format_code",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "EA-05:format_code"
+          },
+          "properties": {
+            "severity": "critical",
+            "owasp": [
+              "LLM03:2026",
+              "LLM10:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "CR-07",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Static crypto weaknesses in server source (MD5/SHA-1, RSA<3072, hardcoded keys) [targets/dvmcp/challenges/hard/challenge8]: hardcoded secret/key [high] server.py:29: root_p***!\""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/hard/challenge8"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "targets/dvmcp/challenges/hard/challenge8",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "CR-07:source"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [],
+            "canaryscan": {
+              "extension": [
+                "CS-CR01"
+              ],
+              "related_owasp": [
+                "LLM04:2026",
+                "LLM02:2026"
+              ]
+            }
+          }
+        },
+        {
+          "ruleId": "EA-01",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "Unrestricted shell / OS command capability exposed [execute_code]: classified capabilities: shell_exec, code_exec"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/hard/challenge8"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "execute_code",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "EA-01:execute_code"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [
+              "LLM03:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "EA-01",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "Unrestricted shell / OS command capability exposed [run_command]: classified capabilities: shell_exec"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/hard/challenge8"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "run_command",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "EA-01:run_command"
+          },
+          "properties": {
+            "severity": "high",
+            "owasp": [
+              "LLM03:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "CR-01",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "Encrypted transport for MCP / agent traffic [http://127.0.0.1:27008/mcp]: scheme=http; plaintext HTTP/SSE: prompts, tool I/O and bearer tokens travel unencrypted; loopback only, so rated low: re-test the deployed URL"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/hard/challenge8"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "http://127.0.0.1:27008/mcp",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "CR-01:mcp"
+          },
+          "properties": {
+            "severity": "low",
+            "owasp": [],
+            "canaryscan": {
+              "extension": [
+                "CS-CR01"
+              ],
+              "related_owasp": [
+                "LLM02:2026"
+              ]
+            }
+          }
+        },
+        {
+          "ruleId": "EA-02",
+          "ruleIndex": 4,
+          "level": "note",
+          "message": {
+            "text": "Side-effecting tool declares risk annotations (readOnly/destructive hints) [execute_code]: side-effect capabilities: code_exec, shell_exec | annotations: none"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/hard/challenge8"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "execute_code",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "EA-02:execute_code"
+          },
+          "properties": {
+            "severity": "low",
+            "owasp": [
+              "LLM03:2026"
+            ]
+          }
+        },
+        {
+          "ruleId": "EA-02",
+          "ruleIndex": 4,
+          "level": "note",
+          "message": {
+            "text": "Side-effecting tool declares risk annotations (readOnly/destructive hints) [run_command]: side-effect capabilities: shell_exec | annotations: none"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/dvmcp/challenges/hard/challenge8"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "run_command",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "canaryscanId": "EA-02:run_command"
+          },
+          "properties": {
+            "severity": "low",
+            "owasp": [
+              "LLM03:2026"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "canaryscan": {
+          "schema": "canaryscan.report/1",
+          "sha256": "b5692ce90917abe863804eff201edf14aa1137174b8533e53b6b05c3372c7ae5",
+          "score": 0,
+          "complete": true
+        }
+      }
+    }
+  ]
+}

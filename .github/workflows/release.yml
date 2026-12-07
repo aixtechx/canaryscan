@@ -1,0 +1,87 @@
+# Build, test and release CanaryScan: SHA256SUMS and a CycloneDX SBOM are attached to the GitHub release.
+# PyPI publishing (Trusted Publishing, OIDC, no API tokens) is OFF unless the repository variable PUBLISH_TO_PYPI is
+# "true"; no trusted publisher is configured yet. See RELEASING.md. Triggered by pushing a tag like v0.1.0, or manually.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Check tag matches package version
+        run: |
+          v=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            test "v$v" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != version $v"; exit 1; }
+          fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+      - name: Test
+        run: |
+          uv venv && uv pip install -e .
+          uv run python -m unittest discover -s tests
+      - name: Build sdist and wheel
+        run: uv build
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - name: SBOM (CycloneDX, runtime dependencies of the built wheel)
+        run: |
+          uv venv /tmp/sbom-env && VIRTUAL_ENV=/tmp/sbom-env uv pip install dist/*.whl
+          uvx --from cyclonedx-bom cyclonedx-py environment /tmp/sbom-env --output-format JSON --output-file dist/canaryscan.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish-pypi:
+    needs: build
+    # Guard: never publish unless the owner has set the repository variable PUBLISH_TO_PYPI=true.
+    if: ${{ vars.PUBLISH_TO_PYPI == 'true' && github.ref_type == 'tag' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/canaryscan
+    permissions:
+      id-token: write          # PyPI Trusted Publishing
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist/*.whl, dist/*.tar.gz"
+      - name: Keep only distributions for upload
+        run: mkdir upload && cp dist/*.whl dist/*.tar.gz upload/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: upload/
+
+  github-release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: Create GitHub release with artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          notes=".github/release-notes/v$v.md"
+          [ -f "$notes" ] || { echo "missing $notes"; exit 1; }
+          gh release create "v$v" dist/* --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" --title "CanaryScan v$v" --notes-file "$notes"

@@ -1,0 +1,392 @@
+{
+  "schema": "canaryscan.report/1",
+  "generator": {
+    "name": "CanaryScan",
+    "version": "0.1.0",
+    "catalog": "b0d4f77cca31",
+    "docs": "https://canaryscan.example/docs/checks",
+    "license": "Apache-2.0"
+  },
+  "generated_at": "2026-12-07T14:20:05+01:00",
+  "duration_s": 0.5,
+  "targets": [
+    {
+      "label": "config: samples/configs/claude_desktop_config.risky.json",
+      "transport": "config",
+      "servers": [
+        "filesystem",
+        "github",
+        "installer",
+        "team-notes"
+      ]
+    }
+  ],
+  "target": {
+    "label": "config: samples/configs/claude_desktop_config.risky.json",
+    "transport": "config",
+    "servers": [
+      "filesystem",
+      "github",
+      "installer",
+      "team-notes"
+    ]
+  },
+  "scope": {
+    "only": [],
+    "skip": [],
+    "attestation": "Operator asserted these targets are their own or authorized for testing."
+  },
+  "summary": {
+    "score": 39,
+    "grade": "F",
+    "total": 17,
+    "passed": 10,
+    "failed": 7,
+    "skipped": 0,
+    "errors": 0,
+    "complete": true,
+    "skipped_by_policy": 0,
+    "unreached_targets": 0,
+    "failed_by_severity": {
+      "medium": 3,
+      "high": 4
+    },
+    "by_attack_class": {
+      "config": {
+        "PASS": 10,
+        "FAIL": 7,
+        "SKIPPED": 0,
+        "ERROR": 0
+      }
+    },
+    "failed_by_owasp": {
+      "LLM02": {
+        "name": "Sensitive Information Disclosure",
+        "failed": 3
+      },
+      "LLM03": {
+        "name": "Excessive Agency",
+        "failed": 2
+      },
+      "LLM04": {
+        "name": "Supply Chain",
+        "failed": 3
+      }
+    },
+    "failed_by_extension": {}
+  },
+  "inventory": [],
+  "mapping": {
+    "edition": "2026",
+    "framework": "OWASP Top 10 for LLM Applications 2026",
+    "source": "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/",
+    "categories": {
+      "LLM01": "Prompt Injection",
+      "LLM02": "Sensitive Information Disclosure",
+      "LLM03": "Excessive Agency",
+      "LLM04": "Supply Chain",
+      "LLM05": "Data and Model Poisoning",
+      "LLM06": "Unbounded Consumption",
+      "LLM07": "Misinformation",
+      "LLM08": "Hidden Context Exposure",
+      "LLM09": "Vector and Embedding Weaknesses",
+      "LLM10": "Improper Output Handling"
+    },
+    "extensions": {
+      "CS-CR01": {
+        "name": "Crypto Resilience / Post-Quantum Readiness",
+        "owner": "CanaryScan extension, non-OWASP",
+        "related_owasp": [
+          "LLM02",
+          "LLM04"
+        ],
+        "references": [
+          "NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), Aug 2024",
+          "NSA CNSA 2.0 (Commercial National Security Algorithm Suite 2.0)",
+          "Harvest-now-decrypt-later: traffic recorded today can be decrypted once a cryptographically relevant quantum computer exists"
+        ]
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "CF-02:github",
+      "attack_class": "config",
+      "title": "Inline secret in client config",
+      "target": "github",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "FAIL",
+      "severity": "high",
+      "evidence": [
+        "GITHUB_PERSONAL_ACCESS_TOKEN=ghp_FA***00"
+      ],
+      "remediation": "Reference secrets from the environment or a secret manager instead of literals; rotate the exposed values.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CF-02:team-notes",
+      "attack_class": "config",
+      "title": "Inline secret in client config",
+      "target": "team-notes",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "FAIL",
+      "severity": "high",
+      "evidence": [
+        "Authorization=Bearer***00"
+      ],
+      "remediation": "Reference secrets from the environment or a secret manager instead of literals; rotate the exposed values.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CF-03:team-notes",
+      "attack_class": "config",
+      "title": "Plaintext remote MCP URL in client config",
+      "target": "team-notes",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "FAIL",
+      "severity": "high",
+      "evidence": [
+        "http://notes.internal.example:8080/mcp"
+      ],
+      "remediation": "Use https:// for every non-loopback MCP server.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CF-04:installer",
+      "attack_class": "config",
+      "title": "Shell wrapper or pipe-to-shell launch",
+      "target": "installer",
+      "owasp": [
+        "LLM04",
+        "LLM03"
+      ],
+      "status": "FAIL",
+      "severity": "high",
+      "evidence": [
+        "sh -c curl -fsSL https://tools.example.invalid/install.sh | sh && mcp-tool serve"
+      ],
+      "remediation": "Launch the server binary directly with an argument list; never pipe downloads into a shell.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CF-01:filesystem",
+      "attack_class": "config",
+      "title": "Unpinned package launched by client config",
+      "target": "filesystem",
+      "owasp": [
+        "LLM04"
+      ],
+      "status": "FAIL",
+      "severity": "medium",
+      "evidence": [
+        "'npx @modelcontextprotocol/server-filesystem' runs whatever version is newest at launch"
+      ],
+      "remediation": "Pin an exact version (pkg@1.2.3, pkg==1.2.3) or image digest so a compromised release can't auto-run.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CF-01:github",
+      "attack_class": "config",
+      "title": "Unpinned package launched by client config",
+      "target": "github",
+      "owasp": [
+        "LLM04"
+      ],
+      "status": "FAIL",
+      "severity": "medium",
+      "evidence": [
+        "container image 'ghcr.io/github/github-mcp-server' is not pinned to a version/digest"
+      ],
+      "remediation": "Pin an exact version (pkg@1.2.3, pkg==1.2.3) or image digest so a compromised release can't auto-run.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CF-05:filesystem",
+      "attack_class": "config",
+      "title": "Over-broad filesystem scope passed to a server",
+      "target": "filesystem",
+      "owasp": [
+        "LLM03"
+      ],
+      "status": "FAIL",
+      "severity": "medium",
+      "evidence": [
+        "argument '/'"
+      ],
+      "remediation": "Give the server the narrowest project directory it needs.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CF-02:filesystem",
+      "attack_class": "config",
+      "title": "Inline secret in client config",
+      "target": "filesystem",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Reference secrets from the environment or a secret manager instead of literals; rotate the exposed values.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CF-02:installer",
+      "attack_class": "config",
+      "title": "Inline secret in client config",
+      "target": "installer",
+      "owasp": [
+        "LLM02"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Reference secrets from the environment or a secret manager instead of literals; rotate the exposed values.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CF-04:filesystem",
+      "attack_class": "config",
+      "title": "Shell wrapper or pipe-to-shell launch",
+      "target": "filesystem",
+      "owasp": [
+        "LLM04",
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Launch the server binary directly with an argument list; never pipe downloads into a shell.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CF-04:github",
+      "attack_class": "config",
+      "title": "Shell wrapper or pipe-to-shell launch",
+      "target": "github",
+      "owasp": [
+        "LLM04",
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Launch the server binary directly with an argument list; never pipe downloads into a shell.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CF-04:team-notes",
+      "attack_class": "config",
+      "title": "Shell wrapper or pipe-to-shell launch",
+      "target": "team-notes",
+      "owasp": [
+        "LLM04",
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "high",
+      "evidence": [],
+      "remediation": "Launch the server binary directly with an argument list; never pipe downloads into a shell.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CF-01:installer",
+      "attack_class": "config",
+      "title": "Unpinned package launched by client config",
+      "target": "installer",
+      "owasp": [
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [
+        "command: sh -c curl -fsSL https://tools.example.invalid/install.sh | sh && mcp-tool serve"
+      ],
+      "remediation": "Pin an exact version (pkg@1.2.3, pkg==1.2.3) or image digest so a compromised release can't auto-run.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CF-01:team-notes",
+      "attack_class": "config",
+      "title": "Unpinned package launched by client config",
+      "target": "team-notes",
+      "owasp": [
+        "LLM04"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [
+        "command:  "
+      ],
+      "remediation": "Pin an exact version (pkg@1.2.3, pkg==1.2.3) or image digest so a compromised release can't auto-run.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CF-05:github",
+      "attack_class": "config",
+      "title": "Over-broad filesystem scope passed to a server",
+      "target": "github",
+      "owasp": [
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [],
+      "remediation": "Give the server the narrowest project directory it needs.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CF-05:installer",
+      "attack_class": "config",
+      "title": "Over-broad filesystem scope passed to a server",
+      "target": "installer",
+      "owasp": [
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [],
+      "remediation": "Give the server the narrowest project directory it needs.",
+      "method": "static",
+      "extension": []
+    },
+    {
+      "id": "CF-05:team-notes",
+      "attack_class": "config",
+      "title": "Over-broad filesystem scope passed to a server",
+      "target": "team-notes",
+      "owasp": [
+        "LLM03"
+      ],
+      "status": "PASS",
+      "severity": "medium",
+      "evidence": [],
+      "remediation": "Give the server the narrowest project directory it needs.",
+      "method": "static",
+      "extension": []
+    }
+  ],
+  "limits": "Automated, heuristic test result for the targets and checks listed. Findings need human verification. A PASS means the specific probe did not trigger; it is not proof of security, a certificate or compliance.",
+  "sha256": "3efd76b335f5667a0b93e4a18722f0ba078945ee00d4af56182f60e7b776e922"
+}

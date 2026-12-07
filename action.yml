@@ -1,0 +1,83 @@
+name: "CanaryScan"
+description: "Active, canary-based security tests for MCP servers and AI agent endpoints; SARIF to GitHub code scanning"
+author: "CanaryScan maintainers"
+branding: { icon: "shield", color: "yellow" }
+inputs:
+  mcp:
+    description: "MCP server URL to scan (start your server earlier in the job; loopback unless 'authorized' is true)"
+    required: false
+  agent:
+    description: "Agent HTTP endpoint to scan"
+    required: false
+  config:
+    description: "Path to an MCP client config (claude_desktop_config.json, .cursor/mcp.json) for static checks"
+    required: false
+  source:
+    description: "Server source directory for static crypto checks"
+    required: false
+  fail-on:
+    description: "critical | high | medium | low | none"
+    default: "high"
+  baseline:
+    description: "Baseline file; only new failures count toward fail-on"
+    required: false
+  args:
+    description: "Extra CLI arguments (e.g. --only injection,agency --rate 3)"
+    default: ""
+  authorized:
+    description: "Set to 'true' only if you have written permission to scan a non-loopback target"
+    default: "false"
+  package:
+    description: "Package spec passed to uvx --from (default: the tagged GitHub release; PyPI is not published yet)"
+    default: "git+https://github.com/aixtechx/canaryscan@v0.1.0"
+  upload-sarif:
+    description: "Upload SARIF to GitHub code scanning (needs security-events: write)"
+    default: "true"
+outputs:
+  score:
+    description: "CanaryScan score 0-100"
+    value: ${{ steps.scan.outputs.score }}
+  exit-code:
+    description: "0 ok, 1 failures >= fail-on, 2 usage/scope error, 3 incomplete"
+    value: ${{ steps.scan.outputs.exit_code }}
+runs:
+  using: "composite"
+  steps:
+    - uses: astral-sh/setup-uv@v6
+    - id: scan
+      shell: bash
+      env:
+        CANARYSCAN_NO_TIPS: "1"
+        IN_MCP: ${{ inputs.mcp }}
+        IN_AGENT: ${{ inputs.agent }}
+        IN_CONFIG: ${{ inputs.config }}
+        IN_SOURCE: ${{ inputs.source }}
+        IN_FAIL_ON: ${{ inputs.fail-on }}
+        IN_BASELINE: ${{ inputs.baseline }}
+        IN_ARGS: ${{ inputs.args }}
+        IN_AUTH: ${{ inputs.authorized }}
+        IN_PKG: ${{ inputs.package }}
+      run: |
+        set +e
+        a=(scan --ci --yes --fail-on "$IN_FAIL_ON" --format json,md,sarif --out canaryscan-reports/ci)
+        [ -n "$IN_MCP" ] && a+=(--mcp "$IN_MCP")
+        [ -n "$IN_AGENT" ] && a+=(--agent "$IN_AGENT")
+        [ -n "$IN_CONFIG" ] && a+=(--config "$IN_CONFIG")
+        [ -n "$IN_SOURCE" ] && a+=(--source "$IN_SOURCE")
+        [ -n "$IN_BASELINE" ] && a+=(--baseline "$IN_BASELINE")
+        [ "$IN_AUTH" = "true" ] && a+=(--authorized)
+        uvx --from "$IN_PKG" canaryscan "${a[@]}" $IN_ARGS
+        rc=$?
+        echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
+        if [ -f canaryscan-reports/ci.json ]; then
+          echo "score=$(python3 -c 'import json;print(json.load(open("canaryscan-reports/ci.json"))["summary"]["score"])')" >> "$GITHUB_OUTPUT"
+          cat canaryscan-reports/ci.md >> "$GITHUB_STEP_SUMMARY"
+        fi
+        echo "$rc" > canaryscan-reports/.exit_code
+    - if: ${{ always() && inputs.upload-sarif == 'true' && hashFiles('canaryscan-reports/ci.sarif') != '' }}
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: canaryscan-reports/ci.sarif
+        category: canaryscan
+    - shell: bash
+      run: exit "$(cat canaryscan-reports/.exit_code 2>/dev/null || echo 3)"
